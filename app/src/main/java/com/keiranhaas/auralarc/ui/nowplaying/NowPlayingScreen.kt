@@ -121,7 +121,7 @@ private fun DuetLyricText(
                 text = text,
                 style = style.copy(
                     drawStyle = Stroke(
-                        width = 3f,
+                        width = 1.2f,
                         join = StrokeJoin.Round
                     )
                 ),
