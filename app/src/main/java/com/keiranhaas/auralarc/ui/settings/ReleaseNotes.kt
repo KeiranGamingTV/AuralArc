@@ -25,6 +25,13 @@ object ReleaseNotes {
     val entries: List<ReleaseNoteEntry> =
         listOf(
             ReleaseNoteEntry(
+                version = "1.4.3",
+                notes = listOf(
+                    "Changed Today's Picks to work with both Local libraries and Navidrome libraries.",
+                    "Reduced thickness of outline on dark-colored DuetLRC lyrics."
+                )
+            ),
+            ReleaseNoteEntry(
                 version = "1.4.2",
                 notes = listOf(
                     "Added Send Feedback to About, which opens a GitHub issue with your app and device info filled in.",
