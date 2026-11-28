@@ -4,6 +4,7 @@ import android.content.Context
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.data.TrackIdentity
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 object TodaysPicksPreferences {
 
@@ -18,6 +19,9 @@ object TodaysPicksPreferences {
 
     private const val KEY_PICK_TRACK_IDS =
         "todays_picks_track_ids"
+
+    private const val UNKNOWN_GENRE =
+        "unknown"
 
     fun getEnabled(
         context: Context
@@ -53,9 +57,9 @@ object TodaysPicksPreferences {
     fun getOrCreateTodaysPicks(
         context: Context,
         availableTracks: List<MusicTrack>,
+        source: String,
         count: Int = 30
     ): List<MusicTrack> {
-
         val eligibleTracks =
             availableTracks.filter { track ->
                 track.uri.isNotBlank()
@@ -83,14 +87,18 @@ object TodaysPicksPreferences {
 
         val savedDate =
             preferences.getString(
-                KEY_PICK_DATE,
+                dateKey(
+                    source
+                ),
                 null
             )
 
         val savedTrackIds =
             preferences
                 .getString(
-                    KEY_PICK_TRACK_IDS,
+                    idsKey(
+                        source
+                    ),
                     ""
                 )
                 .orEmpty()
@@ -110,10 +118,12 @@ object TodaysPicksPreferences {
                 )
             }
 
-        /*
-         * If today's selection already exists,
-         * reconstruct it in exactly the same order.
-         */
+        val desiredCount =
+            minOf(
+                count,
+                eligibleTracks.size
+            )
+
         if (
             savedDate == today &&
             savedTrackIds.isNotEmpty()
@@ -126,17 +136,6 @@ object TodaysPicksPreferences {
                         ]
                     }
                     .toMutableList()
-
-            /*
-             * If a track disappeared from the server
-             * during the day, keep every surviving pick
-             * in the same order and only fill the gaps.
-             */
-            val desiredCount =
-                minOf(
-                    count,
-                    eligibleTracks.size
-                )
 
             if (
                 restoredTracks.size <
@@ -151,25 +150,24 @@ object TodaysPicksPreferences {
                         }
                         .toHashSet()
 
-                val replacements =
-                    eligibleTracks
-                        .filter { track ->
-                            TrackIdentity.getStableId(
-                                track
-                            ) !in restoredIds
-                        }
-                        .shuffled()
-                        .take(
+                restoredTracks.addAll(
+                    selectPicks(
+                        context = applicationContext,
+                        tracks =
+                            eligibleTracks.filter { track ->
+                                TrackIdentity.getStableId(
+                                    track
+                                ) !in restoredIds
+                            },
+                        count =
                             desiredCount -
                                     restoredTracks.size
-                        )
-
-                restoredTracks.addAll(
-                    replacements
+                    )
                 )
 
                 saveTodaysPicks(
                     context = applicationContext,
+                    source = source,
                     date = today,
                     tracks = restoredTracks
                 )
@@ -184,22 +182,16 @@ object TodaysPicksPreferences {
             }
         }
 
-        /*
-         * No valid selection exists for today.
-         * Generate one and persist the exact order.
-         */
         val newPicks =
-            eligibleTracks
-                .shuffled()
-                .take(
-                    minOf(
-                        count,
-                        eligibleTracks.size
-                    )
-                )
+            selectPicks(
+                context = applicationContext,
+                tracks = eligibleTracks,
+                count = desiredCount
+            )
 
         saveTodaysPicks(
             context = applicationContext,
+            source = source,
             date = today,
             tracks = newPicks
         )
@@ -207,8 +199,174 @@ object TodaysPicksPreferences {
         return newPicks
     }
 
+    private fun selectPicks(
+        context: Context,
+        tracks: List<MusicTrack>,
+        count: Int
+    ): List<MusicTrack> {
+        val desiredCount =
+            minOf(
+                count,
+                tracks.size
+            )
+
+        if (
+            desiredCount <= 0
+        ) {
+            return emptyList()
+        }
+
+        val tracksByGenre =
+            tracks.groupBy { track ->
+                genreKey(
+                    track
+                )
+            }
+
+        val favoriteGenre =
+            favoriteGenres(
+                context
+            ).firstOrNull { genre ->
+                genre in tracksByGenre
+            } ?: return tracks
+                .shuffled()
+                .take(
+                    desiredCount
+                )
+
+        val playCountsByUri =
+            ListeningStatsStore
+                .getAllTrackStats(
+                    context
+                )
+                .associate { stat ->
+                    stat.trackUri to
+                            stat.playCount
+                }
+
+        val otherTarget =
+            if (
+                desiredCount < 5
+            ) {
+                0
+            } else {
+                (desiredCount * 0.2f).roundToInt()
+            }
+
+        val favoriteTarget =
+            desiredCount - otherTarget
+
+        val favoritePicks =
+            tracksByGenre
+                .getValue(
+                    favoriteGenre
+                )
+                .shuffled()
+                .sortedBy { track ->
+                    playCountsByUri[
+                        track.uri
+                    ] ?: 0
+                }
+                .take(
+                    favoriteTarget
+                )
+
+        val otherPicks =
+            tracks
+                .filter { track ->
+                    genreKey(
+                        track
+                    ) != favoriteGenre
+                }
+                .shuffled()
+                .take(
+                    otherTarget
+                )
+
+        val picks =
+            (favoritePicks + otherPicks)
+                .toMutableList()
+
+        if (
+            picks.size < desiredCount
+        ) {
+            val usedUris =
+                picks
+                    .map { track ->
+                        track.uri
+                    }
+                    .toHashSet()
+
+            picks.addAll(
+                tracks
+                    .filter { track ->
+                        track.uri !in usedUris
+                    }
+                    .shuffled()
+                    .take(
+                        desiredCount - picks.size
+                    )
+            )
+        }
+
+        return picks.shuffled()
+    }
+
+    private fun favoriteGenres(
+        context: Context
+    ): Sequence<String> {
+        return sequenceOf(
+            ListeningStatsRange.WEEKLY,
+            ListeningStatsRange.MONTHLY,
+            ListeningStatsRange.ALL_TIME
+        )
+            .flatMap { range ->
+                ListeningStatsStore
+                    .getSummary(
+                        context = context,
+                        range = range
+                    )
+                    .genres
+                    .asSequence()
+            }
+            .map { genre ->
+                genre.name
+                    .trim()
+                    .lowercase()
+            }
+            .filter { genre ->
+                genre.isNotBlank() &&
+                        genre != UNKNOWN_GENRE
+            }
+            .distinct()
+    }
+
+    private fun genreKey(
+        track: MusicTrack
+    ): String {
+        return track.genre
+            .trim()
+            .lowercase()
+            .ifBlank {
+                UNKNOWN_GENRE
+            }
+    }
+
+    private fun dateKey(
+        source: String
+    ): String {
+        return "${KEY_PICK_DATE}_$source"
+    }
+
+    private fun idsKey(
+        source: String
+    ): String {
+        return "${KEY_PICK_TRACK_IDS}_$source"
+    }
+
     private fun saveTodaysPicks(
         context: Context,
+        source: String,
         date: String,
         tracks: List<MusicTrack>
     ) {
@@ -228,11 +386,15 @@ object TodaysPicksPreferences {
             )
             .edit()
             .putString(
-                KEY_PICK_DATE,
+                dateKey(
+                    source
+                ),
                 date
             )
             .putString(
-                KEY_PICK_TRACK_IDS,
+                idsKey(
+                    source
+                ),
                 stableIds
             )
             .apply()
