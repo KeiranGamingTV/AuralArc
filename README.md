@@ -31,6 +31,9 @@
 
 ## Screenshots
 
+> [!WARNING]
+> These screenshot are slightly out of date, but will be updated in the near future. 
+
 <table>
   <tr>
     <td align="center"><strong>Home</strong></td>
