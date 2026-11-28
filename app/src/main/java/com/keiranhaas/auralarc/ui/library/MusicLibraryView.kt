@@ -1430,19 +1430,6 @@ private fun HomeTabContent(
     onRetryNavidrome: () -> Unit
 ) {
 
-    val todaysPicks =
-        remember(
-            context,
-            navidromeTracks
-        ) {
-            TodaysPicksPreferences.getOrCreateTodaysPicks(
-                context = context,
-                availableTracks =
-                    navidromeTracks,
-                count = 30
-            )
-        }
-
     val homeTracks =
         when (
             librarySource
@@ -1452,6 +1439,22 @@ private fun HomeTabContent(
 
             LibrarySource.NAVIDROME ->
                 navidromeTracks
+        }
+
+    val todaysPicks =
+        remember(
+            context,
+            homeTracks,
+            librarySource
+        ) {
+            TodaysPicksPreferences.getOrCreateTodaysPicks(
+                context = context,
+                availableTracks =
+                    homeTracks,
+                source =
+                    librarySource.name,
+                count = 30
+            )
         }
 
     val recentTracks =
@@ -1480,32 +1483,37 @@ private fun HomeTabContent(
             ) {
                 HomeSectionHeader(
                     title = "Today's Picks",
-                    subtitle = "30 randomly selected least-listened Navidrome songs"
+                    subtitle = "30 songs from the genre you've been playing most, plus a few surprises"
                 )
 
                 if (
-                    navidromeTracks.isEmpty()
+                    homeTracks.isEmpty()
                 ) {
                     AuralArcMessageCard(
                         title =
                         if (
                             isLibraryLoading
                         ) {
-                            "Loading Navidrome"
+                            "Loading Your Library"
                         } else {
-                            "No Navidrome Songs Loaded"
+                            "No Songs Loaded"
                         },
                         message =
                         if (
                             isLibraryLoading
                         ) {
-                            "AuralArc is loading your Navidrome library."
-                        } else {
+                            "AuralArc is loading your music."
+                        } else if (
+                            librarySource == LibrarySource.NAVIDROME
+                        ) {
                             "Load your Navidrome library to generate Today's Picks."
+                        } else {
+                            "Add music to your device to generate Today's Picks."
                         },
                         actionText =
                         if (
-                            isLibraryLoading
+                            isLibraryLoading ||
+                            librarySource == LibrarySource.LOCAL
                         ) {
                             null
                         } else {
@@ -1513,7 +1521,8 @@ private fun HomeTabContent(
                         },
                         onAction =
                         if (
-                            isLibraryLoading
+                            isLibraryLoading ||
+                            librarySource == LibrarySource.LOCAL
                         ) {
                             null
                         } else {
