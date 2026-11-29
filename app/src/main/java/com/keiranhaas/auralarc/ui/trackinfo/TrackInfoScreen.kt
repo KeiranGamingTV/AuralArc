@@ -5,7 +5,9 @@ import android.app.PendingIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +28,8 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
@@ -44,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -315,6 +320,7 @@ fun TrackInfoScreen(
             item {
                 TrackInfoSectionCard(
                     title = "File / Source",
+                    initiallyExpanded = false,
                     subtitle = "Where the track came from and what file/container information AuralArc could read.",
                     icon = Icons.Default.Storage,
                     rows = sourceAndFileRows(
@@ -327,6 +333,7 @@ fun TrackInfoScreen(
             item {
                 TrackInfoSectionCard(
                     title = "Technical Stream Details",
+                    initiallyExpanded = false,
                     subtitle = "Low-level MediaExtractor details. Some formats or remote streams may not expose every field.",
                     icon = Icons.Default.Memory,
                     rows = technicalAudioRows(
@@ -338,6 +345,7 @@ fun TrackInfoScreen(
             item {
                 TrackInfoSectionCard(
                     title = "ReplayGain / Loudness Metadata",
+                    initiallyExpanded = false,
                     subtitle = "ReplayGain values if they are provided by the file, library, or Navidrome.",
                     icon = Icons.Default.Speed,
                     rows = replayGainRows(
@@ -349,6 +357,7 @@ fun TrackInfoScreen(
             item {
                 TrackInfoSectionCard(
                     title = "Playback / Processing Notes",
+                    initiallyExpanded = false,
                     subtitle = "Important limits about what this screen can and cannot prove about final output.",
                     icon = Icons.Default.Info,
                     rows = listOf(
@@ -376,6 +385,7 @@ fun TrackInfoScreen(
             item {
                 TrackInfoSectionCard(
                     title = "Raw Debug Values",
+                    initiallyExpanded = false,
                     subtitle = "Raw values stored in the MusicTrack object. Useful for debugging scanner and Navidrome metadata.",
                     icon = Icons.Default.Code,
                     rows = listOf(
@@ -1071,8 +1081,17 @@ private fun TrackInfoSectionCard(
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     rows: List<Pair<String, String>>,
-    monospaceValues: Boolean = false
+    monospaceValues: Boolean = false,
+    initiallyExpanded: Boolean = true
 ) {
+    var expanded by rememberSaveable(
+        title
+    ) {
+        mutableStateOf(
+            initiallyExpanded
+        )
+    }
+
     AuralArcCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -1090,6 +1109,12 @@ private fun TrackInfoSectionCard(
             )
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        expanded =
+                            !expanded
+                    },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -1122,29 +1147,55 @@ private fun TrackInfoSectionCard(
                         color = AuralArcStyle.TextMuted
                     )
                 }
+
+                Icon(
+                    imageVector =
+                        if (
+                            expanded
+                        ) {
+                            Icons.Default.KeyboardArrowUp
+                        } else {
+                            Icons.Default.KeyboardArrowDown
+                        },
+                    contentDescription =
+                        if (
+                            expanded
+                        ) {
+                            "Collapse $title"
+                        } else {
+                            "Expand $title"
+                        },
+                    tint = AuralArcStyle.TextSecondary
+                )
             }
 
-            Spacer(
-                modifier = Modifier.height(
-                    10.dp
-                )
-            )
+            AnimatedVisibility(
+                visible = expanded
+            ) {
+                Column {
+                    Spacer(
+                        modifier = Modifier.height(
+                            10.dp
+                        )
+                    )
 
-            TrackInfoDivider()
-
-            rows.forEachIndexed { index, row ->
-                TrackInfoRow(
-                    label = row.first,
-                    value = emptyToUnavailable(
-                        row.second
-                    ),
-                    monospaceValue = monospaceValues
-                )
-
-                if (
-                    index != rows.lastIndex
-                ) {
                     TrackInfoDivider()
+
+                    rows.forEachIndexed { index, row ->
+                        TrackInfoRow(
+                            label = row.first,
+                            value = emptyToUnavailable(
+                                row.second
+                            ),
+                            monospaceValue = monospaceValues
+                        )
+
+                        if (
+                            index != rows.lastIndex
+                        ) {
+                            TrackInfoDivider()
+                        }
+                    }
                 }
             }
         }
