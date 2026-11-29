@@ -131,7 +131,7 @@ AuralArc includes a configurable **Smart Shuffle** system with five levels:
 
 Smart Shuffle uses listening statistics such as play count, completed plays, and listening time to influence ordering while preserving a random element.
 
-**CD Shuffle** is also available for shuffling in a way that feels closer to playing a disc.
+**💿 CD Shuffle** is also available for shuffling in a way that feels closer to playing a disc.
 
 ### Lyrics
 
