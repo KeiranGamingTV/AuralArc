@@ -6,6 +6,10 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
+import com.keiranhaas.auralarc.data.MusicTrack
+import com.keiranhaas.auralarc.storage.CustomTagIO
+import com.keiranhaas.auralarc.storage.CustomTags
 
 data class AudioFormatMetadata(
     val audioCodec: String = "",
@@ -38,7 +42,9 @@ data class AudioFormatMetadata(
     val profile: Int = 0,
     val level: Int = 0,
 
-    val metadataWarning: String = ""
+    val metadataWarning: String = "",
+
+    val customTags: CustomTags? = null
 )
 
 object AudioMetadataReader {
@@ -186,8 +192,63 @@ object AudioMetadataReader {
             metadataWarning =
             extractorMetadata.metadataWarning.ifBlank {
                 retrieverMetadata.metadataWarning
-            }
+            },
+            customTags =
+            readCustomTags(
+                context = context,
+                uri = uri,
+                name = finalName
+            )
         )
+    }
+
+    private val customTagExtensions =
+        setOf(
+            "wav",
+            "wave",
+            "aiff",
+            "aif",
+            "aifc",
+            "opus",
+            "ogg",
+            "oga",
+            "aac",
+            "wma"
+        )
+
+    private fun readCustomTags(
+        context: Context,
+        uri: Uri,
+        name: String
+    ): CustomTags? {
+        if (
+            extensionFromNameOrUri(
+                name
+            ) !in customTagExtensions
+        ) {
+            return null
+        }
+
+        return try {
+            context.contentResolver
+                .openFileDescriptor(
+                    uri,
+                    "r"
+                )
+                ?.let { descriptor ->
+                    ParcelFileDescriptor
+                        .AutoCloseInputStream(
+                            descriptor
+                        )
+                        .use { stream ->
+                            CustomTagIO.readTags(
+                                stream.channel
+                            )
+                        }
+                }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun readWithExtractor(
@@ -486,4 +547,54 @@ object AudioMetadataReader {
             0
         }
     }
+}
+
+fun MusicTrack.withCustomTags(
+    tags: CustomTags?
+): MusicTrack {
+    if (
+        tags == null
+    ) {
+        return this
+    }
+
+    val newArtist =
+        tags.artist.ifBlank {
+            artist
+        }
+
+    return copy(
+        title =
+        tags.title.ifBlank {
+            title
+        },
+        artist =
+        newArtist,
+        album =
+        tags.album.ifBlank {
+            album
+        },
+        albumArtist =
+        tags.albumArtist.ifBlank {
+            if (
+                albumArtist == artist
+            ) {
+                newArtist
+            } else {
+                albumArtist
+            }
+        },
+        genre =
+        tags.genre.ifBlank {
+            genre
+        },
+        releaseYear =
+        tags.year ?: releaseYear,
+        releaseDate =
+        tags.year?.toString() ?: releaseDate,
+        trackNumber =
+        tags.trackNumber ?: trackNumber,
+        discNumber =
+        tags.discNumber ?: discNumber
+    )
 }
