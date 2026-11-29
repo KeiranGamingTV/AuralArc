@@ -3,7 +3,9 @@ package com.keiranhaas.auralarc.utils
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.util.Log
+import com.keiranhaas.auralarc.storage.CustomTagIO
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
@@ -105,8 +107,12 @@ fun extractEmbeddedAlbumArtUnlocked(
                 parcelFileDescriptor.fileDescriptor
             )
 
-            val pictureBytes = retriever.embeddedPicture
-
+            val pictureBytes =
+                retriever.embeddedPicture
+                    ?: readCustomArtworkBytes(
+                        context = context,
+                        uri = audioUri
+                    )
             if (
                 pictureBytes == null || pictureBytes.isEmpty()
             ) {
@@ -146,6 +152,32 @@ fun extractEmbeddedAlbumArtUnlocked(
             retriever.release()
         } catch (_: Exception) {
         }
+    }
+}
+
+private fun readCustomArtworkBytes(
+    context: Context,
+    uri: Uri
+): ByteArray? {
+    return try {
+        context.contentResolver
+            .openFileDescriptor(
+                uri,
+                "r"
+            )
+            ?.let { descriptor ->
+                ParcelFileDescriptor
+                    .AutoCloseInputStream(
+                        descriptor
+                    )
+                    .use { stream ->
+                        CustomTagIO.readArtwork(
+                            stream.channel
+                        )?.data
+                    }
+            }
+    } catch (_: Exception) {
+        null
     }
 }
 
