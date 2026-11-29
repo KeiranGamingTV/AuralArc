@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.4.3-blue" />
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-2024.06-4285F4?logo=jetpackcompose&logoColor=white" />
@@ -67,6 +68,8 @@ The project combines a modern Jetpack Compose interface with AndroidX Media3 pla
 
 AuralArc is intended to feel equally at home as a straightforward offline music player and as a front end for a self-hosted music library.
 
+AuralArc makes no network connections unless you configure a Navidrome server or tap **Check for Updates** in the About screen.
+
 > [!IMPORTANT]
 > This app features a custom type of LRC file called a Duet LRC. It allows multiple singers to have their own lyrics in a column instead of everyone's lyrics being in a singular column. More information can be found on [the official repository page.](https://github.com/KeiranGamingTV/Duet-LRC-Lyric-File)
 
@@ -87,9 +90,12 @@ AuralArc is intended to feel equally at home as a straightforward offline music 
     * Artist
     * Album
     * Release date
-* Optional compact song rows and album artwork in lists.
-* **Today's Picks** section on the Home page.
-* Recently listened and listening-history-aware features.
+* Optional compact song rows and album artwork in lists, with grid and list views.
+* **Liked Songs** collection.
+* **Today's Picks** section on the Home page, available for both Local and Navidrome libraries. It favors your most-played genre and mixes in a few songs from other genres.
+* Recently listened and listening-history-aware features, plus listening statistics.
+* Library clean-up tools and a first-run setup page.
+* Optional **Power Saving Mode** to reduce background work.
 
 ### Playback and queue management
 
@@ -106,6 +112,10 @@ AuralArc is intended to feel equally at home as a straightforward offline music 
     * Repeat One
 * Playback state and queue synchronization between the app UI and Media3.
 * Open supported audio files shared or launched from other Android apps.
+* **Autoplay**: when the queue ends, keep playing songs similar to what you were just listening to.
+* **Crossfade** between tracks, with its own settings screen.
+* **Driving Mode**: choose Bluetooth devices that switch AuralArc into a simplified driving experience.
+* **Home-screen widgets** in Small, Medium, and Large sizes.
 
 ### Smart Shuffle
 
@@ -121,12 +131,16 @@ AuralArc includes a configurable **Smart Shuffle** system with five levels:
 
 Smart Shuffle uses listening statistics such as play count, completed plays, and listening time to influence ordering while preserving a random element.
 
+**CD Shuffle** is also available for shuffling in a way that feels closer to playing a disc.
+
 ### Lyrics
 
 * Embedded lyrics extraction when supported by the source file.
 * Sidecar **`.lrc` synchronized lyrics** support.
 * Optional **`.dlrc` duet lyrics** with separate synchronized lines for two vocal parts.
 * Lyrics can be shown directly from the Now Playing experience.
+* **Lyrics** and **DLRC** badges show which songs have synchronized or duet lyrics available.
+* Optional **Find Lyrics Automatically** setting finds `.lrc` and `.dlrc` files next to your music without adding the folder through the Folder Picker (requires All files access, see [Local Library Setup](#local-library-setup)).
 * Lyrics indexing and caching reduce repeated file lookups.
 
 ### Playlists
@@ -134,6 +148,8 @@ Smart Shuffle uses listening statistics such as play count, completed plays, and
 * Create and manage local playlists.
 * Browse Navidrome playlists.
 * Add tracks and albums to playlists where supported.
+* Edit Navidrome playlists from inside the app.
+* **Import and export M3U playlists.**
 * **Automatic playlist artwork** generated from up to four distinct album covers.
 * **Custom playlist artwork** selected by the user.
 * Custom artwork is copied into app storage so it remains available after selection.
@@ -164,7 +180,27 @@ Tracks reporting **24-bit or higher** bit depth can display an **HD badge**.
 > [!IMPORTANT]
 > Android does not expose every part of the final audio output path to normal apps. AuralArc can report track and decoder metadata, but values such as the true hardware DAC path, final Android mixer format, Bluetooth codec state, or guaranteed bit-perfect output may require device-specific verification outside the app.
 
-### Audio behavior
+### Metadata editing
+
+Edit title, artist, album, album artist, genre, year, track number, disc number, and cover art directly in the app for these formats:
+
+| Format                         | Editing |
+| ------------------------------ | ------- |
+| MP3, FLAC, OGG Vorbis          | Yes     |
+| M4A / MP4, ALAC, 3GP           | Yes     |
+| WAV, AIFF / AIF                | Yes     |
+| Opus                           | Yes     |
+| AAC (ADTS)                     | Yes     |
+| WMA                            | Yes     |
+| AMR                            | No (read-only, and the app says so) |
+
+WAV, AIFF, Opus, AAC, and WMA tags are also read directly from the file, so edited values show up correctly in the library and as cover art for albums.
+
+> [!NOTE]
+> Editing 3GP files has not been tested on every device.
+
+
+### Audio behavior and effects
 
 * Android audio-focus handling.
 * Configurable resume behavior after focus changes or calls.
@@ -172,8 +208,11 @@ Tracks reporting **24-bit or higher** bit depth can display an **HD badge**.
 * Pause on permanent audio-focus loss.
 * Optional pause when headphones, AUX, or Bluetooth audio disconnects.
 * Configurable behavior when AuralArc is completely closed.
-* Device-backed equalizer support with stored multi-band preferences.
-* Stored advanced-audio preferences for ReplayGain, resampling, dithering, and DVC-style behavior as those systems continue to evolve.
+* **Equalizer** with multi-band control and presets.
+* **Sound Effects** settings.
+* **ReplayGain** volume normalization.
+* **Direct Volume Control** for volume handling inside the player.
+* **Signal Path** view showing how the current track is being processed.
 
 ### Navidrome integration
 
@@ -182,8 +221,18 @@ Tracks reporting **24-bit or higher** bit depth can display an **HD badge**.
 * Browse a remote library inside AuralArc.
 * Load remote artwork and audio.
 * Browse Navidrome playlists.
-* Built-in **Navidrome Diagnostics** screen for connection troubleshooting.
+* Built-in **Navidrome Diagnostics** screen with a **Run Diagnostics** check for connection troubleshooting.
+* Create and edit Navidrome playlists from inside AuralArc.
 * Clear saved server settings from the app.
+
+### Appearance and app tools
+
+* Material 3 interface with optional **Fluid UI Motion** transitions.
+* **What's New** release notes shown after an update.
+* **Send Feedback** opens a GitHub issue with your app and device info filled in.
+* **Share Crash Log** sends the crash reports saved on your device.
+* **Check for Updates** from the About screen.
+* AuralArc appears as a music app to other Android apps, so supported audio files can be opened with it.
 
 ### Duet LRC (.dlrc) In Action
 
@@ -199,8 +248,9 @@ Tracks reporting **24-bit or higher** bit depth can display an **HD badge**.
 | UI                    | Jetpack Compose                           |
 | Compose BOM           | `2024.06.00`                              |
 | Playback              | AndroidX Media3 / ExoPlayer `1.10.1`      |
+| Widgets               | Jetpack Glance `1.1.0`                    |
 | Navigation            | Navigation Compose `2.7.7`                |
-| Metadata              | Android media APIs + `jaudiotagger 2.2.3` |
+| Metadata              | Android media APIs + `jaudiotagger 2.2.3` + built-in tag readers/writers (WAV, AIFF, Opus, AAC, WMA) |
 | Android Gradle Plugin | `8.9.1`                                   |
 | Gradle                | `8.11.1`                                  |
 | Java / JVM            | Java 17                                   |
@@ -277,6 +327,16 @@ to select additional folders through Android's Storage Access Framework.
 
 Using SAF allows AuralArc to work with user-approved locations without requiring unrestricted filesystem access.
 
+### Finding lyrics automatically (optional)
+
+Android's scoped storage normally hides `.lrc` and `.dlrc` files unless the folder was added through the Folder Picker. To skip that step, turn on:
+
+```text
+Settings → Library → Find Lyrics Automatically
+```
+
+This asks for **All files access** (Android 11 and newer) and lets AuralArc find lyric files next to your songs. If you would rather not grant it, adding your music folder through the Folder Picker works the same way for lyrics.
+
 ---
 
 ## Navidrome Setup
@@ -320,6 +380,8 @@ Music/
 └── Song Name.lrc
 ```
 
+AuralArc finds sidecar files either through a folder added in the **Folder Picker** or, with **Find Lyrics Automatically** turned on, anywhere on the device.
+
 For duet lyrics, AuralArc can optionally use matching `.dlrc` files when **Enable Duet Lyrics** is turned on in Settings.
 
 ```text
@@ -335,7 +397,7 @@ Music/
 The main source lives under:
 
 ```text
-app/src/main/java/com/example/auralarc/
+app/src/main/java/com/keiranhaas/auralarc/
 ```
 
 A simplified overview:
@@ -345,20 +407,23 @@ com.keiranhaas.auralarc/
 ├── data/          # Track, playlist, library-source, and identity models
 ├── navidrome/     # Navidrome API, authentication, library, and playlist logic
 ├── navigation/    # Compose navigation routes
-├── player/        # Media3 playback, queue, shuffle, repeat, EQ, notification state
+├── player/        # Media3 playback, queue, shuffle, repeat, EQ, crossfade, DVC, autoplay, driving mode
 ├── scanner/       # MediaStore and SAF music scanning
-├── storage/       # Preferences, playlists, lyrics, artwork, cache, stats, tag editing
+├── storage/       # Preferences, playlists, lyrics, artwork, cache, stats, tag reading and editing
 ├── ui/
 │   ├── components/
+│   ├── driving/
 │   ├── library/
 │   ├── nowplaying/
 │   ├── playlists/
 │   ├── queue/
 │   ├── settings/
+│   ├── setup/
 │   ├── stats/
 │   ├── theme/
 │   └── trackinfo/
-└── utils/         # Artwork, metadata, quality, duration, and intent helpers
+├── utils/         # Artwork, metadata, quality, duration, and intent helpers
+└── widget/        # Glance home-screen widgets
 ```
 
 ---
@@ -375,6 +440,8 @@ AuralArc currently declares permissions for the functionality below:
 | Internet                  | Connect to Navidrome servers and load remote media/artwork      |
 | Network state             | Assist with network-aware remote-library behavior               |
 | Modify audio settings     | Support audio-processing functionality where Android permits it |
+| Bluetooth (connect)       | Detect the Bluetooth devices you choose for Driving Mode        |
+| All files access (optional) | Find `.lrc` / `.dlrc` lyric files automatically, only if you turn on **Find Lyrics Automatically** |
 
 Exact permission behavior varies by Android version.
 
@@ -391,6 +458,7 @@ Areas being actively refined include:
 * Library scanning and metadata accuracy
 * Navidrome integration
 * Playlist behavior and artwork
+* Metadata editing across audio formats
 * Lyrics matching and presentation
 * Advanced audio processing
 * UI polish and animation
