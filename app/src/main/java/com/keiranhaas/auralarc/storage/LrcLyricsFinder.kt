@@ -44,12 +44,6 @@ object LrcLyricsFinder {
         }
     }
 
-    /*
-     * QUICK LOOKUPS
-     *
-     * These only inspect the folder that actually contains the audio file.
-     * They never recursively walk the user's entire music library.
-     */
     fun findLyricsForTrackQuick(
         context: Context,
         track: MusicTrack
@@ -76,13 +70,6 @@ object LrcLyricsFinder {
         )
     }
 
-    /*
-     * DEEP / INDEXED LOOKUPS
-     *
-     * These are intentionally separate because they may have to inspect
-     * configured local/SAF folders and should never block a lyric source
-     * that can be returned immediately.
-     */
     fun findLyricsForTrackIndexed(
         context: Context,
         track: MusicTrack
@@ -106,6 +93,104 @@ object LrcLyricsFinder {
             extension = "dlrc",
             lyricsType =
                 EmbeddedLyricsType.DUET_SYNCED
+        )
+    }
+
+    data class SidecarAvailability(
+        val hasLrc: Boolean,
+        val hasDlrc: Boolean
+    )
+
+    fun getSidecarAvailability(
+        context: Context,
+        track: MusicTrack
+    ): SidecarAvailability {
+        val candidateNames =
+            buildCandidateNames(
+                context = context,
+                track = track
+            )
+
+        if (
+            candidateNames.isEmpty()
+        ) {
+            return SidecarAvailability(
+                hasLrc = false,
+                hasDlrc = false
+            )
+        }
+
+        val index =
+            getOrBuildIndex(
+                context.applicationContext
+            )
+
+        var hasLrc =
+            candidateNames.any { name ->
+                name in index.regularLyrics
+            }
+
+        var hasDlrc =
+            candidateNames.any { name ->
+                name in index.duetLyrics
+            }
+
+        if (
+            !hasLrc ||
+            !hasDlrc
+        ) {
+            val parentFolder =
+                getAudioParentFolder(
+                    context = context,
+                    trackUri = track.uri
+                )
+
+            val siblings =
+                if (
+                    parentFolder != null &&
+                    parentFolder.isDirectory
+                ) {
+                    parentFolder.listFiles()
+                } else {
+                    null
+                }
+
+            siblings?.forEach { file ->
+                if (
+                    file.isFile
+                ) {
+                    val extension =
+                        file.extension.lowercase()
+
+                    if (
+                        extension == "lrc" ||
+                        extension == "dlrc"
+                    ) {
+                        val key =
+                            normalizeSidecarFileName(
+                                fileName = file.name,
+                                extension = extension
+                            )
+
+                        if (
+                            key in candidateNames
+                        ) {
+                            if (
+                                extension == "dlrc"
+                            ) {
+                                hasDlrc = true
+                            } else {
+                                hasLrc = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return SidecarAvailability(
+            hasLrc = hasLrc,
+            hasDlrc = hasDlrc
         )
     }
 
