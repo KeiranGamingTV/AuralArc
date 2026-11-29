@@ -41,9 +41,8 @@ object LyricsAvailabilityStore {
         fun toFlags(): LyricsFlags {
             return LyricsFlags(
                 hasLyrics =
-                hasLrc ||
-                        hasDlrc ||
-                        embedded == true,
+                    hasLrc ||
+                            embedded == true,
                 hasDuet =
                 hasDlrc
             )

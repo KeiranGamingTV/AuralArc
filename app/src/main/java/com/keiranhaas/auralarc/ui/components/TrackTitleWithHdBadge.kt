@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.storage.LyricsAvailabilityStore
+import com.keiranhaas.auralarc.storage.LyricsPreferences
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 
 private val DlrcBadgeColor =
@@ -46,6 +48,14 @@ fun TrackTitleWithHdBadge(
     textAlign: TextAlign = TextAlign.Start,
     centerTitleIndependently: Boolean = false
 ) {
+    val context =
+        LocalContext.current
+
+    val duetLyricsEnabled =
+        LyricsPreferences.getDuetLyricsEnabled(
+            context
+        )
+
     val lyricsFlags =
         if (
             centerTitleIndependently
@@ -62,15 +72,6 @@ fun TrackTitleWithHdBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = horizontalArrangement
     ) {
-        /*
-        * On centered layouts such as Now Playing, an HD badge
-        * on only the right side reduces the title's available
-        * width from that side and shifts the title's true center
-        * slightly left.
-        *
-        * Add an invisible badge of the exact same size on the
-        * left so the title receives perfectly symmetrical space.
-        */
         if (
             centerTitleIndependently &&
             track.isHighResolution
@@ -121,37 +122,18 @@ fun TrackTitleWithHdBadge(
             )
         }
 
-        if (
-            track.isHighResolution
-        ) {
-            Spacer(
-                modifier = Modifier.width(
-                    7.dp
-                )
-            )
-
-            AuralArcHdBadge()
-        }
-
-        if (
+        val showDlrcBadge =
             lyricsFlags != null &&
-            lyricsFlags.hasLyrics
-        ) {
-            Spacer(
-                modifier = Modifier.width(
-                    5.dp
-                )
-            )
+                    duetLyricsEnabled &&
+                    lyricsFlags.hasDuet
 
-            AuralArcLabelBadge(
-                text = "Lyrics",
-                color = AuralArcStyle.PurpleBright
-            )
-        }
+        val showLrcBadge =
+            lyricsFlags != null &&
+                    !showDlrcBadge &&
+                    lyricsFlags.hasLyrics
 
         if (
-            lyricsFlags != null &&
-            lyricsFlags.hasDuet
+            showDlrcBadge
         ) {
             Spacer(
                 modifier = Modifier.width(
@@ -163,6 +145,33 @@ fun TrackTitleWithHdBadge(
                 text = "DLRC",
                 color = DlrcBadgeColor
             )
+        }
+
+        if (
+            showLrcBadge
+        ) {
+            Spacer(
+                modifier = Modifier.width(
+                    5.dp
+                )
+            )
+
+            AuralArcLabelBadge(
+                text = "LRC",
+                color = AuralArcStyle.PurpleBright
+            )
+        }
+
+        if (
+            track.isHighResolution
+        ) {
+            Spacer(
+                modifier = Modifier.width(
+                    7.dp
+                )
+            )
+
+            AuralArcHdBadge()
         }
     }
 }
