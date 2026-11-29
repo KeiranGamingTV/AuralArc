@@ -1,6 +1,7 @@
 package com.keiranhaas.auralarc.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -22,8 +23,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.keiranhaas.auralarc.data.MusicTrack
+import com.keiranhaas.auralarc.storage.LyricsAvailabilityStore
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
+
+private val DlrcBadgeColor =
+    Color(
+        0xFF00E5FF
+    )
 
 @Composable
 fun TrackTitleWithHdBadge(
@@ -38,6 +46,17 @@ fun TrackTitleWithHdBadge(
     textAlign: TextAlign = TextAlign.Start,
     centerTitleIndependently: Boolean = false
 ) {
+    val lyricsFlags =
+        if (
+            centerTitleIndependently
+        ) {
+            null
+        } else {
+            LyricsAvailabilityStore.flagsFor(
+                track.uri
+            )
+        }
+
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -113,6 +132,38 @@ fun TrackTitleWithHdBadge(
 
             AuralArcHdBadge()
         }
+
+        if (
+            lyricsFlags != null &&
+            lyricsFlags.hasLyrics
+        ) {
+            Spacer(
+                modifier = Modifier.width(
+                    5.dp
+                )
+            )
+
+            AuralArcLabelBadge(
+                text = "Lyrics",
+                color = AuralArcStyle.PurpleBright
+            )
+        }
+
+        if (
+            lyricsFlags != null &&
+            lyricsFlags.hasDuet
+        ) {
+            Spacer(
+                modifier = Modifier.width(
+                    5.dp
+                )
+            )
+
+            AuralArcLabelBadge(
+                text = "DLRC",
+                color = DlrcBadgeColor
+            )
+        }
     }
 }
 
@@ -141,6 +192,50 @@ fun AuralArcHdBadge(
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold,
             color = AuralArcStyle.TextPrimary,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun AuralArcLabelBadge(
+    text: String,
+    color: Color
+) {
+    Box(
+        modifier = Modifier
+            .height(
+                16.dp
+            )
+            .background(
+                color = color.copy(
+                    alpha = 0.22f
+                ),
+                shape = RoundedCornerShape(
+                    50
+                )
+            )
+            .border(
+                width = 1.dp,
+                color = color.copy(
+                    alpha = 0.6f
+                ),
+                shape = RoundedCornerShape(
+                    50
+                )
+            )
+            .padding(
+                horizontal = 6.dp
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.sp
+            ),
+            fontWeight = FontWeight.Bold,
+            color = color,
             maxLines = 1
         )
     }
