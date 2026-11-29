@@ -8,6 +8,7 @@ import android.util.Log
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.storage.PickedFolderStore
 import com.keiranhaas.auralarc.utils.AudioMetadataReader
+import com.keiranhaas.auralarc.utils.withCustomTags
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -450,6 +451,8 @@ object SafAudioScanner {
                     profile = audioMetadata.profile,
                     level = audioMetadata.level,
                     metadataWarning = audioMetadata.metadataWarning
+                ).withCustomTags(
+                    audioMetadata.customTags
                 )
             }
         } catch (e: Exception) {
