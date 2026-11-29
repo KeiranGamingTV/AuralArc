@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import android.util.Log
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.utils.AudioMetadataReader
+import com.keiranhaas.auralarc.utils.withCustomTags
 import com.keiranhaas.auralarc.utils.extractEmbeddedAlbumArt
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -479,6 +480,8 @@ object MusicScanner {
                 profile = audioMetadata.profile,
                 level = audioMetadata.level,
                 metadataWarning = audioMetadata.metadataWarning
+            ).withCustomTags(
+                audioMetadata.customTags
             )
         } catch (e: Exception) {
             Log.e(
