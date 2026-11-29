@@ -110,6 +110,7 @@ import com.keiranhaas.auralarc.storage.LibraryCacheStore
 import com.keiranhaas.auralarc.storage.LibrarySourcePreferences
 import com.keiranhaas.auralarc.storage.LibraryViewModePreferences
 import com.keiranhaas.auralarc.storage.ListeningStatsStore
+import com.keiranhaas.auralarc.storage.LyricsAvailabilityStore
 import com.keiranhaas.auralarc.storage.NavigationPreferences
 import com.keiranhaas.auralarc.storage.TodaysPicksPreferences
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
@@ -629,6 +630,16 @@ fun MusicLibraryView(
             TodaysPicksPreferences.getEnabled(
                 context
             )
+        )
+    }
+
+    LaunchedEffect(
+        localTracks,
+        LyricsAvailabilityStore.rescanGeneration.intValue
+    ) {
+        LyricsAvailabilityStore.scan(
+            context = context,
+            tracks = localTracks
         )
     }
 
