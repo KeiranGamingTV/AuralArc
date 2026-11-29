@@ -128,6 +128,14 @@ object AudioTagEditor {
             return false
         }
 
+        if (
+            isRawAmr(
+                track
+            )
+        ) {
+            return false
+        }
+
         val uri =
             parseTrackUri(
                 track
@@ -145,10 +153,37 @@ object AudioTagEditor {
         }
     }
 
+    private fun isRawAmr(
+        track: MusicTrack
+    ): Boolean {
+        val extension =
+            track.fileExtension.ifBlank {
+                track.uri
+                    .substringBefore(
+                        "?"
+                    )
+                    .substringAfterLast(
+                        ".",
+                        ""
+                    )
+            }
+
+        return extension.equals(
+            "amr",
+            ignoreCase = true
+        )
+    }
+
     fun readOnlyReason(
         track: MusicTrack
     ): String {
         return when {
+            isRawAmr(
+                track
+            ) -> {
+                "AMR audio has no tag format, so its metadata can’t be edited."
+            }
+
             track.sourceType.contains(
                 "Navidrome",
                 ignoreCase = true
@@ -274,7 +309,21 @@ object AudioTagEditor {
                 rewriteAudioFile(
                     context = context,
                     track = track
-                ) { workingFile ->
+                ) { workingFile, container ->
+                    if (
+                        CustomTagIO.isCustomContainer(
+                            container
+                        )
+                    ) {
+                        CustomTagIO.editTags(
+                            file = workingFile,
+                            container = container,
+                            tags = metadata.toCustomTags()
+                        )
+
+                        return@rewriteAudioFile
+                    }
+
                     val audioFile =
                         AudioFileIO.read(
                             workingFile
@@ -525,7 +574,26 @@ object AudioTagEditor {
                         rewriteAudioFile(
                             context = context,
                             track = track
-                        ) { workingFile ->
+                        ) { workingFile, container ->
+                            if (
+                                CustomTagIO.isCustomContainer(
+                                    container
+                                )
+                            ) {
+                                CustomTagIO.editArtwork(
+                                    file = workingFile,
+                                    container = container,
+                                    artwork = CustomArtwork(
+                                        data = preparedArtwork.binaryData,
+                                        mimeType = preparedArtwork.mimeType,
+                                        width = preparedArtwork.width,
+                                        height = preparedArtwork.height
+                                    )
+                                )
+
+                                return@rewriteAudioFile
+                            }
+
                             val audioFile =
                                 AudioFileIO.read(
                                     workingFile
@@ -749,7 +817,7 @@ object AudioTagEditor {
     private fun rewriteAudioFile(
         context: Context,
         track: MusicTrack,
-        editWorkingFile: (File) -> Unit
+        editWorkingFile: (File, AudioContainer) -> Unit
     ) {
         val trackUri =
             parseTrackUri(
@@ -758,20 +826,14 @@ object AudioTagEditor {
                 "Invalid track URI."
             )
 
-        val extension =
+        val declaredExtension =
             audioFileExtension(
                 context = context,
                 track = track,
                 uri = trackUri
-            )
-
-        if (
-            extension.isBlank()
-        ) {
-            throw IllegalArgumentException(
-                "The file extension could not be determined."
-            )
-        }
+            ).ifBlank {
+                "bin"
+            }
 
         val tempDirectory =
             editorTempDirectory(
@@ -785,14 +847,11 @@ object AudioTagEditor {
         val originalCopy =
             File(
                 tempDirectory,
-                "original_${uniqueId}.$extension"
+                "original_${uniqueId}.$declaredExtension"
             )
 
-        val workingCopy =
-            File(
-                tempDirectory,
-                "working_${uniqueId}.$extension"
-            )
+        var workingCopy: File? =
+            null
 
         try {
             copyUriToFile(
@@ -801,13 +860,41 @@ object AudioTagEditor {
                 targetFile = originalCopy
             )
 
+            val container =
+                CustomTagIO.sniff(
+                    originalCopy
+                )
+
+            if (
+                container == AudioContainer.AMR
+            ) {
+                throw IllegalArgumentException(
+                    "AMR audio has no tag format, so its metadata can’t be edited."
+                )
+            }
+
+            val editableCopy =
+                File(
+                    tempDirectory,
+                    "working_${uniqueId}.${
+                        workingExtensionFor(
+                            container = container,
+                            declaredExtension = declaredExtension
+                        )
+                    }"
+                )
+
+            workingCopy =
+                editableCopy
+
             originalCopy.copyTo(
-                target = workingCopy,
+                target = editableCopy,
                 overwrite = true
             )
 
             editWorkingFile(
-                workingCopy
+                editableCopy,
+                container
             )
 
             /*
@@ -815,14 +902,25 @@ object AudioTagEditor {
              * original. This catches many malformed writes
              * before the source file is touched.
              */
-            AudioFileIO.read(
-                workingCopy
-            )
+            if (
+                CustomTagIO.isCustomContainer(
+                    container
+                )
+            ) {
+                CustomTagIO.validate(
+                    file = editableCopy,
+                    container = container
+                )
+            } else {
+                AudioFileIO.read(
+                    editableCopy
+                )
+            }
 
             try {
                 copyFileToUri(
                     context = context,
-                    sourceFile = workingCopy,
+                    sourceFile = editableCopy,
                     uri = trackUri
                 )
             } catch (
@@ -861,10 +959,60 @@ object AudioTagEditor {
             }
 
             try {
-                workingCopy.delete()
+                workingCopy?.delete()
             } catch (_: Exception) {
             }
         }
+    }
+
+    private fun workingExtensionFor(
+        container: AudioContainer,
+        declaredExtension: String
+    ): String {
+        return when (
+            container
+        ) {
+            AudioContainer.WAV -> "wav"
+            AudioContainer.AIFF -> "aiff"
+            AudioContainer.OPUS -> "opus"
+            AudioContainer.AAC -> "aac"
+            AudioContainer.MP3 -> "mp3"
+            AudioContainer.FLAC -> "flac"
+            AudioContainer.OGG_VORBIS -> "ogg"
+            AudioContainer.WMA -> "wma"
+
+            AudioContainer.MP4 -> {
+                if (
+                    declaredExtension in
+                    setOf(
+                        "m4a",
+                        "m4b",
+                        "m4p",
+                        "mp4"
+                    )
+                ) {
+                    declaredExtension
+                } else {
+                    "m4a"
+                }
+            }
+
+            AudioContainer.AMR,
+            AudioContainer.UNKNOWN -> declaredExtension
+        }
+    }
+
+    private fun EditableTrackMetadata.toCustomTags(): CustomTags {
+        return CustomTags(
+            title = title.trim(),
+            artist = artist.trim(),
+            album = album.trim(),
+            albumArtist = albumArtist.trim(),
+            genre = genre.trim(),
+            year = year,
+            trackNumber = trackNumber,
+            discNumber = discNumber
+        )
     }
 
     private fun setOrDelete(
