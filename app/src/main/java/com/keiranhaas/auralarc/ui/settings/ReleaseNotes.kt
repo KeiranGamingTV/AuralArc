@@ -27,8 +27,16 @@ object ReleaseNotes {
             ReleaseNoteEntry(
                 version = "1.4.3",
                 notes = listOf(
-                    "Changed Today's Picks to work with both Local libraries and Navidrome libraries.",
-                    "Reduced thickness of outline on dark-colored DuetLRC lyrics."
+                    "Today's Picks now works with both your Local library and Navidrome, using whichever one you're currently listening to.",
+                    "Today's Picks now favors the genre you've been playing most lately, with a few songs from other genres mixed in for variety.",
+                    "Added a \"Lyrics\" badge next to songs that have lyrics, and a \"DLRC\" badge next to songs that have a Duet LRC file.",
+                    "Added an optional \"Find Lyrics Automatically\" setting that finds .lrc and .dlrc files next to your songs without using the Folder Picker. The Folder Picker still works.",
+                    "Reduced the thickness of the outline on dark-colored Duet LRC lyrics.",
+                    "Metadata editing now works for every supported format. You can edit title, artist, album, album artist, genre, year, track and disc on WAV, AIFF, Opus and AAC files, and on ALAC and 3GP files.",
+                    "Fixed WAV files silently ignoring edits, such as genre and year.",
+                    "Cover art can now be added to albums that include WAV, AIFF, Opus and AAC songs.",
+                    "WAV, AIFF, Opus, AAC and WMA tags are now read from the file, so your edits show up after a library rescan.",
+                    "AMR files can't be edited because the format has no tag fields, and AuralArc now tells you that."
                 )
             ),
             ReleaseNoteEntry(
