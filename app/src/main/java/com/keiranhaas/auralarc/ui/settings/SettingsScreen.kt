@@ -58,7 +58,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,6 +89,7 @@ import com.keiranhaas.auralarc.ui.components.AuralArcSwitch
 import com.keiranhaas.auralarc.ui.components.AuralArcTopBar
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 import com.keiranhaas.auralarc.utils.CrashLogger
+import com.keiranhaas.auralarc.utils.StorageAccess
 import com.keiranhaas.auralarc.utils.UpdateChecker
 import com.keiranhaas.auralarc.utils.UpdateResult
 import kotlin.math.roundToInt
@@ -122,6 +127,48 @@ fun SettingsScreen(
                 context
             )
         )
+    }
+
+    var allFilesAccess by remember {
+        mutableStateOf(
+            StorageAccess.hasAllFilesAccess()
+        )
+    }
+
+    val lifecycleOwner =
+        LocalLifecycleOwner.current
+
+    DisposableEffect(
+        lifecycleOwner
+    ) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (
+                    event == Lifecycle.Event.ON_RESUME
+                ) {
+                    val granted =
+                        StorageAccess.hasAllFilesAccess()
+
+                    if (
+                        granted != allFilesAccess
+                    ) {
+                        allFilesAccess =
+                            granted
+
+                        LyricsState.invalidateLyricsFileIndex()
+                    }
+                }
+            }
+
+        lifecycleOwner.lifecycle.addObserver(
+            observer
+        )
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(
+                observer
+            )
+        }
     }
 
     SettingsMenuScaffold(
@@ -210,9 +257,30 @@ fun SettingsScreen(
                     enabled = enabled
                 )
 
-                LyricsState.invalidateLyricsFileIndex()
+                                LyricsState.invalidateLyricsFileIndex()
             }
         )
+
+        if (
+            StorageAccess.isAllFilesAccessAvailable(
+                context
+            )
+        ) {
+            SettingsToggleCard(
+                title = "Find Lyrics Automatically",
+                subtitle = if (allFilesAccess) {
+                    "On. AuralArc finds .lrc and .dlrc files next to your songs without the Folder Picker."
+                } else {
+                    "Off. Allow All files access so AuralArc can find .lrc and .dlrc files next to your songs. You can also use the Folder Picker instead."
+                },
+                checked = allFilesAccess,
+                onCheckedChange = {
+                    StorageAccess.openAllFilesAccessSettings(
+                        context
+                    )
+                }
+            )
+        }
 
         SettingsToggleCard(
             title = "Driving Mode",
