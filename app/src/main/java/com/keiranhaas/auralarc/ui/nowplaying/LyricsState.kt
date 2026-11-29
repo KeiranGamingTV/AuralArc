@@ -10,6 +10,7 @@ import com.keiranhaas.auralarc.navidrome.NavidromePreferences
 import com.keiranhaas.auralarc.storage.EmbeddedLyricsExtractor
 import com.keiranhaas.auralarc.storage.EmbeddedLyricsResult
 import com.keiranhaas.auralarc.storage.LrcLyricsFinder
+import com.keiranhaas.auralarc.storage.LyricsAvailabilityStore
 import com.keiranhaas.auralarc.storage.LyricsPreferences
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -255,6 +256,8 @@ object LyricsState {
         LrcLyricsFinder.invalidateIndex()
 
         clearCache()
+
+        LyricsAvailabilityStore.requestRescan()
     }
 
     private fun loadLyricsInternal(
