@@ -188,15 +188,15 @@ class MainActivity : ComponentActivity() {
         super.onLowMemory()
     }
 
+    @Suppress("DEPRECATION")
     private fun configureForegroundWindow() {
-        /*
-         * Keep Compose content outside the system navigation-bar
-         * inset while allowing the bar itself to be transparent.
-         */
         WindowCompat.setDecorFitsSystemWindows(
             window,
-            true
+            false
         )
+
+        window.statusBarColor =
+            Color.TRANSPARENT
 
         window.navigationBarColor =
             Color.TRANSPARENT
@@ -207,10 +207,16 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced =
             false
 
-        WindowInsetsControllerCompat(
-            window,
-            window.decorView
-        ).isAppearanceLightNavigationBars =
+        val controller =
+            WindowInsetsControllerCompat(
+                window,
+                window.decorView
+            )
+
+        controller.isAppearanceLightStatusBars =
+            false
+
+        controller.isAppearanceLightNavigationBars =
             false
     }
 

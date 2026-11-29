@@ -173,7 +173,7 @@ fun NavidromeSettingsCard() {
                     KeyboardOptions(
                         keyboardType =
                             KeyboardType.Password,
-                        autoCorrect = false
+                        autoCorrectEnabled = false
                     ),
                 singleLine = true,
                 modifier = Modifier

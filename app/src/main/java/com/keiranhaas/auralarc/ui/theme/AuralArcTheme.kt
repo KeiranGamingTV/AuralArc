@@ -1,6 +1,10 @@
 package com.keiranhaas.auralarc.ui.theme
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -318,7 +322,16 @@ fun AuralArcTheme(
             contentColor =
                 AuralArcStyle.TextPrimary
         ) {
-            content()
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing
+                        )
+            ) {
+                content()
+            }
         }
     }
 }

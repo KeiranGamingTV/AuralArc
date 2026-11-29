@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION")
 package com.keiranhaas.auralarc.player
 
 import android.content.Context

@@ -2283,6 +2283,7 @@ object PlayerManager {
         )
     }
 
+    @Suppress("DEPRECATION")
     private fun requestAudioFocusIfNeeded(
         context: Context
     ): Boolean {

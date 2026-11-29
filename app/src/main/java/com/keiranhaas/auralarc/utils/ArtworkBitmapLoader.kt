@@ -254,6 +254,7 @@ object ArtworkBitmapLoader {
         }
     }
 
+    @Suppress("DEPRECATION")
     fun trimMemory(
         level: Int
     ) {
@@ -563,7 +564,7 @@ object ArtworkBitmapLoader {
         val temporaryFile =
             File(
                 parent,
-                "${destinationFile.name}.${Thread.currentThread().id}.tmp"
+                "${destinationFile.name}.${System.nanoTime()}.tmp"
             )
 
         val connection =

@@ -654,7 +654,7 @@ class PlaybackService :
             isForegroundService
         ) {
             stopForeground(
-                true
+                android.app.Service.STOP_FOREGROUND_REMOVE
             )
 
             isForegroundService =

@@ -47,7 +47,7 @@ fun AuralArcTopBar(
             actions,
 
         colors =
-            TopAppBarDefaults.centerAlignedTopAppBarColors(
+            TopAppBarDefaults.topAppBarColors(
                 containerColor =
                     Color.Transparent,
 

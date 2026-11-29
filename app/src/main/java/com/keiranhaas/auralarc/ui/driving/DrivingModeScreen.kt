@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.media3.common.util.UnstableApi
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.player.AuralArcRepeatMode
 import com.keiranhaas.auralarc.player.PlaybackService
@@ -72,7 +71,6 @@ import com.keiranhaas.auralarc.utils.formatTime
 private val DrivingControlColor =
     Color(0xFF292929)
 
-@OptIn(UnstableApi::class)
 @Composable
 fun DrivingModeScreen(
     onExit: () -> Unit
