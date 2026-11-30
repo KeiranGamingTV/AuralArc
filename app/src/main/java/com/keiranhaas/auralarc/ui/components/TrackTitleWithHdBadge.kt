@@ -46,7 +46,8 @@ fun TrackTitleWithHdBadge(
         Arrangement.Start,
     marqueeWhenOverflow: Boolean = false,
     textAlign: TextAlign = TextAlign.Start,
-    centerTitleIndependently: Boolean = false
+    centerTitleIndependently: Boolean = false,
+    badgeScale: Float = 1f
 ) {
     val context =
         LocalContext.current
@@ -143,7 +144,8 @@ fun TrackTitleWithHdBadge(
 
             AuralArcLabelBadge(
                 text = "DLRC",
-                color = DlrcBadgeColor
+                color = DlrcBadgeColor,
+                scale = badgeScale
             )
         }
 
@@ -158,7 +160,8 @@ fun TrackTitleWithHdBadge(
 
             AuralArcLabelBadge(
                 text = "LRC",
-                color = AuralArcStyle.PurpleBright
+                color = AuralArcStyle.PurpleBright,
+                scale = badgeScale
             )
         }
 
@@ -171,19 +174,22 @@ fun TrackTitleWithHdBadge(
                 )
             )
 
-            AuralArcHdBadge()
+            AuralArcHdBadge(
+                scale = badgeScale
+            )
         }
     }
 }
 
 @Composable
 fun AuralArcHdBadge(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scale: Float = 1f
 ) {
     Box(
         modifier = modifier
             .height(
-                18.dp
+                (18f * scale).dp
             )
             .background(
                 color = AuralArcStyle.PurpleBright,
@@ -192,13 +198,15 @@ fun AuralArcHdBadge(
                 )
             )
             .padding(
-                horizontal = 7.dp
+                horizontal = (7f * scale).dp
             ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "HD",
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = MaterialTheme.typography.labelSmall.fontSize * scale
+            ),
             fontWeight = FontWeight.Bold,
             color = AuralArcStyle.TextPrimary,
             maxLines = 1
@@ -209,12 +217,13 @@ fun AuralArcHdBadge(
 @Composable
 private fun AuralArcLabelBadge(
     text: String,
-    color: Color
+    color: Color,
+    scale: Float = 1f
 ) {
     Box(
         modifier = Modifier
             .height(
-                16.dp
+                (16f * scale).dp
             )
             .background(
                 color = color.copy(
@@ -234,14 +243,14 @@ private fun AuralArcLabelBadge(
                 )
             )
             .padding(
-                horizontal = 6.dp
+                horizontal = (6f * scale).dp
             ),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp
+                fontSize = (10f * scale).sp
             ),
             fontWeight = FontWeight.Bold,
             color = color,
