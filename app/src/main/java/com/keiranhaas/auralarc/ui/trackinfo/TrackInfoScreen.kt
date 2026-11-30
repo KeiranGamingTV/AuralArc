@@ -2,6 +2,9 @@ package com.keiranhaas.auralarc.ui
 
 import android.app.Activity
 import android.app.PendingIntent
+import android.content.Context
+import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Edit
@@ -46,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,6 +71,7 @@ import com.keiranhaas.auralarc.player.AudioProcessingState
 import com.keiranhaas.auralarc.storage.AudioTagEditResult
 import com.keiranhaas.auralarc.storage.AudioTagEditor
 import com.keiranhaas.auralarc.storage.EditableTrackMetadata
+import com.keiranhaas.auralarc.storage.ExtraTags
 import com.keiranhaas.auralarc.ui.components.AuralArcBackButton
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
 import com.keiranhaas.auralarc.ui.components.AuralArcTopBar
@@ -77,6 +83,8 @@ import com.keiranhaas.auralarc.utils.replayGainRows
 import com.keiranhaas.auralarc.utils.sourceAndFileRows
 import com.keiranhaas.auralarc.utils.technicalAudioRows
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TrackInfoScreen(
@@ -88,6 +96,19 @@ fun TrackInfoScreen(
 
     val scope =
         rememberCoroutineScope()
+
+    val extraTagRows by produceState<List<Pair<String, String>>?>(
+        initialValue = null,
+        track.uri,
+        track.dateModifiedMillis
+    ) {
+        value = withContext(Dispatchers.IO) {
+            readExtraTagRows(
+                context.applicationContext,
+                track
+            )
+        }
+    }
 
     var showMetadataEditor by remember(
         track.uri
@@ -314,6 +335,18 @@ fun TrackInfoScreen(
                     rows = musicMetadataRows(
                         track
                     )
+                )
+            }
+
+            item {
+                TrackInfoSectionCard(
+                    title = "Extra Tags",
+                    subtitle = "Composer, label, ISRC, BPM, MusicBrainz IDs, and other tags stored in the file.",
+                    icon = Icons.AutoMirrored.Filled.Label,
+                    rows = extraTagRows ?: listOf(
+                        "Status" to "Reading tags..."
+                    ),
+                    initiallyExpanded = false
                 )
             }
 
@@ -1260,5 +1293,59 @@ private fun emptyToUnavailable(
 ): String {
     return value.ifBlank {
         "Unavailable"
+    }
+}
+
+
+private fun readExtraTagRows(
+    context: Context,
+    track: MusicTrack
+): List<Pair<String, String>> {
+    if (
+        track.sourceType.contains(
+            "Navidrome",
+            ignoreCase = true
+        ) ||
+        track.uri.startsWith(
+            "http",
+            ignoreCase = true
+        )
+    ) {
+        return listOf(
+            "Source" to "Extra tags are only read from local files. This track streams from Navidrome."
+        )
+    }
+
+    val rows = try {
+        context.contentResolver
+            .openFileDescriptor(
+                Uri.parse(
+                    track.uri
+                ),
+                "r"
+            )
+            ?.let { descriptor ->
+                ParcelFileDescriptor
+                    .AutoCloseInputStream(
+                        descriptor
+                    )
+                    .use { stream ->
+                        ExtraTags.read(
+                            stream.channel
+                        )
+                    }
+            }
+    } catch (_: Exception) {
+        null
+    }
+
+    return if (
+        rows.isNullOrEmpty()
+    ) {
+        listOf(
+            "Extra Tags" to "No additional tags found in this file."
+        )
+    } else {
+        rows
     }
 }
