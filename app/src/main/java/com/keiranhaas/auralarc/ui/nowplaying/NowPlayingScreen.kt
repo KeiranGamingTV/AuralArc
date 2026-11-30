@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,7 +76,7 @@ import com.keiranhaas.auralarc.storage.LyricsPreferences
 import com.keiranhaas.auralarc.storage.PowerSavingPreferences
 import com.keiranhaas.auralarc.ui.components.AuralArcBackButton
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
-import com.keiranhaas.auralarc.ui.components.AuralArcSlider
+import com.keiranhaas.auralarc.ui.components.AuralArcSeekBar
 import com.keiranhaas.auralarc.ui.components.AuralArcTopBar
 import com.keiranhaas.auralarc.ui.components.PlayPauseIcon
 import com.keiranhaas.auralarc.ui.components.PopIcon
@@ -403,20 +404,20 @@ private fun NowPlayingMainContent(
         }
     }
 
-    val screenHeightDp =
-        LocalConfiguration.current.screenHeightDp
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize()
+    ) {
+    val viewportHeight =
+        maxHeight
 
     val artworkSize =
-        when {
-            screenHeightDp < 700 ->
+        (maxWidth - 40.dp)
+            .coerceAtMost(
+                viewportHeight - 372.dp
+            )
+            .coerceAtLeast(
                 190.dp
-
-            screenHeightDp < 820 ->
-                225.dp
-
-            else ->
-                260.dp
-        }
+            )
 
     Column(
         modifier = Modifier
@@ -429,6 +430,14 @@ private fun NowPlayingMainContent(
             ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(
+                    min = viewportHeight
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         AuralArcCard(
             shape = AuralArcStyle.CardShape,
             backgroundColor = AuralArcStyle.SurfaceBright,
