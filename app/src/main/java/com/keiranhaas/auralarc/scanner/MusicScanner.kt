@@ -88,6 +88,10 @@ object MusicScanner {
                 )
 
             cursor?.use { c ->
+                ScanProgress.expect(
+                    c.count
+                )
+
                 val idColumn =
                     c.getColumnIndexOrThrow(
                         MediaStore.Audio.Media._ID
@@ -288,16 +292,11 @@ object MusicScanner {
                                 )
                             )
 
+                            ScanProgress.advance()
+
                             continue
                         }
 
-                        /*
-                         * New or changed file: read its full metadata
-                         * in the background while the cursor keeps
-                         * moving. Each file is still handled
-                         * independently, so one bad file can't affect
-                         * the others.
-                         */
                         pending.add(
                             async(
                                 Dispatchers.IO
@@ -340,6 +339,8 @@ object MusicScanner {
                         track
                     )
                 }
+
+                ScanProgress.advance()
             }
 
             Log.d(
