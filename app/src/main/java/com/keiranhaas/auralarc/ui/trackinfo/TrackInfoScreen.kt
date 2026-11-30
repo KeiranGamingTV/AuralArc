@@ -76,6 +76,7 @@ import com.keiranhaas.auralarc.storage.ExtraTags
 import com.keiranhaas.auralarc.ui.components.AuralArcBackButton
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
 import com.keiranhaas.auralarc.ui.components.AuralArcTopBar
+import com.keiranhaas.auralarc.ui.components.AudioAnalysisDialog
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 import com.keiranhaas.auralarc.utils.audioDetailRows
 import com.keiranhaas.auralarc.utils.audioQualitySummary
@@ -111,17 +112,44 @@ fun TrackInfoScreen(
         }
     }
 
-    val analysisRows by produceState<List<Pair<String, String>>?>(
-        initialValue = null,
+    var showAnalysis by remember(
+        track.uri
+    ) {
+        mutableStateOf(
+            false
+        )
+    }
+
+    LaunchedEffect(
         track.uri,
         track.dateModifiedMillis
     ) {
-        value = withContext(Dispatchers.IO) {
-            readAnalysisRows(
-                context.applicationContext,
-                track
+        val streaming =
+            track.sourceType.contains(
+                "Navidrome",
+                ignoreCase = true
+            ) || track.uri.startsWith(
+                "http",
+                ignoreCase = true
             )
+
+        if (!streaming) {
+            withContext(Dispatchers.IO) {
+                AudioAnalysisRunner.analyze(
+                    context.applicationContext,
+                    track
+                )
+            }
         }
+    }
+
+    if (showAnalysis) {
+        AudioAnalysisDialog(
+            track = track,
+            onDismiss = {
+                showAnalysis = false
+            }
+        )
     }
 
     var showMetadataEditor by remember(
@@ -366,15 +394,56 @@ fun TrackInfoScreen(
 
 
             item {
-                TrackInfoSectionCard(
-                    title = "Audio Analysis",
-                    subtitle = "Peak, loudness, dynamic range, clipping, bandwidth, and a bitrate check. Calculated from the decoded audio.",
-                    icon = Icons.Default.GraphicEq,
-                    rows = analysisRows ?: listOf(
-                        "Status" to "Analyzing audio..."
-                    ),
-                    initiallyExpanded = false
-                )
+                AuralArcCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = 10.dp,
+                            vertical = 7.dp
+                        )
+                        .clickable {
+                            showAnalysis = true
+                        },
+                    shape = AuralArcStyle.CardShape
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.GraphicEq,
+                            contentDescription = null,
+                            tint = AuralArcStyle.PurpleBright
+                        )
+
+                        Spacer(
+                            modifier = Modifier.width(
+                                14.dp
+                            )
+                        )
+
+                        Column(
+                            modifier = Modifier.weight(
+                                1f
+                            )
+                        ) {
+                            Text(
+                                text = "Audio Analysis",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = AuralArcStyle.TextPrimary
+                            )
+
+                            Text(
+                                text = "Loudness, dynamic range, peaks, stereo, bandwidth, and more.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AuralArcStyle.TextSecondary
+                            )
+                        }
+                    }
+                }
             }
 
             item {
@@ -1375,35 +1444,4 @@ private fun readExtraTagRows(
     } else {
         rows
     }
-}
-
-
-private suspend fun readAnalysisRows(
-    context: Context,
-    track: MusicTrack
-): List<Pair<String, String>> {
-    if (
-        track.sourceType.contains(
-            "Navidrome",
-            ignoreCase = true
-        ) ||
-        track.uri.startsWith(
-            "http",
-            ignoreCase = true
-        )
-    ) {
-        return listOf(
-            "Source" to "Audio analysis only runs on local files. This track streams from Navidrome."
-        )
-    }
-
-    val result = AudioAnalysisRunner.analyze(
-        context,
-        track
-    )
-
-    return AudioAnalysisRunner.buildRows(
-        track,
-        result
-    )
 }

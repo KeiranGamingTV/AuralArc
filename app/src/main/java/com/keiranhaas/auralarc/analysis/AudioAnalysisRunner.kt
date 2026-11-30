@@ -7,11 +7,11 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import com.keiranhaas.auralarc.data.MusicTrack
-import com.keiranhaas.auralarc.utils.formatBitrate
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.nio.ByteOrder
-import java.util.Locale
 
 object AudioAnalysisRunner {
     private const val PREFS = "audio_analysis_cache"
@@ -19,9 +19,10 @@ object AudioAnalysisRunner {
     private const val MAX_DURATION_MS = 45L * 60L * 1000L
 
     private val memory = HashMap<String, AudioAnalysisResult>()
+    private val lock = Mutex()
 
     fun cacheKey(track: MusicTrack): String {
-        return "${track.uri}|${track.dateModifiedMillis}|${track.fileSizeBytes}"
+        return "v2|${track.uri}|${track.dateModifiedMillis}|${track.fileSizeBytes}"
     }
 
     suspend fun analyze(
@@ -52,31 +53,37 @@ object AudioAnalysisRunner {
             return null
         }
 
-        val result = try {
-            decode(context, track)
-        } catch (error: kotlinx.coroutines.CancellationException) {
-            throw error
-        } catch (_: Throwable) {
-            null
-        }
-
-        if (result != null) {
+        return lock.withLock {
             synchronized(memory) {
-                memory[key] = result
-            }
-
-            val editor = prefs.edit()
-
-            if (prefs.all.size >= MAX_ENTRIES) {
-                prefs.all.keys.take(MAX_ENTRIES / 4).forEach {
-                    editor.remove(it)
+                memory[key]
+            } ?: run {
+                val result = try {
+                    decode(context, track)
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Throwable) {
+                    null
                 }
+
+                if (result != null) {
+                    synchronized(memory) {
+                        memory[key] = result
+                    }
+
+                    val editor = prefs.edit()
+
+                    if (prefs.all.size >= MAX_ENTRIES) {
+                        prefs.all.keys.take(MAX_ENTRIES / 4).forEach {
+                            editor.remove(it)
+                        }
+                    }
+
+                    editor.putString(key, result.serialize()).apply()
+                }
+
+                result
             }
-
-            editor.putString(key, result.serialize()).apply()
         }
-
-        return result
     }
 
     private suspend fun decode(
@@ -267,7 +274,15 @@ object AudioAnalysisRunner {
                 }
             }
 
-            return analyzer?.finish()
+            val formatName = when (encoding) {
+                AudioFormat.ENCODING_PCM_FLOAT -> "32 bit float"
+                AudioFormat.ENCODING_PCM_8BIT -> "8 bit integer"
+                21 -> "24 bit integer"
+                22 -> "32 bit integer"
+                else -> "16 bit integer"
+            }
+
+            return analyzer?.finish(formatName)
         } finally {
             try {
                 codec?.stop()
@@ -281,104 +296,5 @@ object AudioAnalysisRunner {
 
             extractor.release()
         }
-    }
-
-    fun buildRows(
-        track: MusicTrack,
-        result: AudioAnalysisResult?
-    ): List<Pair<String, String>> {
-        val rows = mutableListOf<Pair<String, String>>()
-
-        if (result != null) {
-            rows += "Sample Peak" to formatDb(result.samplePeakDb, "dBFS")
-
-            result.loudnessLufs?.let {
-                rows += "Loudness (est.)" to String.format(Locale.US, "%.1f LUFS", it)
-            }
-
-            rows += "Average Level (RMS)" to formatDb(result.rmsDb, "dBFS")
-
-            rows += "Crest Factor" to String.format(
-                Locale.US,
-                "%.1f dB",
-                result.samplePeakDb - result.rmsDb
-            )
-
-            result.dynamicRange?.let {
-                rows += "Dynamic Range (est.)" to "DR $it"
-            }
-
-            rows += "Clipping" to if (result.clippedRuns == 0) {
-                "None detected"
-            } else {
-                "${result.clippedRuns} spots, ${result.clippedSamples} samples (${
-                    String.format(
-                        Locale.US,
-                        "%.4f",
-                        result.clippedSamples * 100.0 / result.totalSamples
-                    )
-                }%)"
-            }
-
-            val nyquist = String.format(Locale.US, "%.2f kHz", result.nyquistHz / 1000.0)
-
-            rows += "Content Bandwidth" to if (result.cutoffHz != null) {
-                String.format(Locale.US, "~%.1f kHz (limit %s)", result.cutoffHz / 1000.0, nyquist)
-            } else {
-                "Full range (limit $nyquist)"
-            }
-
-            if (track.lossless == true) {
-                rows += "Source Check" to when {
-                    result.cutoffHz != null && result.cutoffHz <= 19500 ->
-                        "Possible lossy source: content stops near ${
-                            String.format(Locale.US, "%.1f", result.cutoffHz / 1000.0)
-                        } kHz"
-
-                    result.cutoffHz != null && result.sampleRate >= 88200 && result.cutoffHz <= 22500 ->
-                        "Possibly upsampled: content stops near ${
-                            String.format(Locale.US, "%.1f", result.cutoffHz / 1000.0)
-                        } kHz"
-
-                    else ->
-                        "Looks like true lossless"
-                }
-            }
-        }
-
-        if (track.duration > 0L && track.fileSizeBytes > 0L) {
-            val actual = (track.fileSizeBytes * 8.0 / (track.duration / 1000.0)).toInt()
-
-            if (track.bitrate > 0) {
-                rows += "Claimed Bitrate" to formatBitrate(track.bitrate)
-            }
-
-            rows += "Actual Average Bitrate" to formatBitrate(actual)
-
-            if (track.bitrate > 0 && track.lossless != true) {
-                val diff = (actual - track.bitrate) * 100.0 / track.bitrate
-
-                rows += "Bitrate Check" to if (kotlin.math.abs(diff) <= 10.0) {
-                    "Matches"
-                } else {
-                    String.format(
-                        Locale.US,
-                        "Average is %.0f%% %s than claimed (VBR, or a re-encoded file)",
-                        kotlin.math.abs(diff),
-                        if (diff < 0) "lower" else "higher"
-                    )
-                }
-            }
-        }
-
-        if (rows.isEmpty()) {
-            rows += "Status" to "This file could not be analyzed."
-        }
-
-        return rows
-    }
-
-    private fun formatDb(value: Double, unit: String): String {
-        return String.format(Locale.US, "%.1f %s", value, unit)
     }
 }
