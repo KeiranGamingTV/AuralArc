@@ -1,4 +1,4 @@
-package com.keiranhaas.auralarc.ui
+9package com.keiranhaas.auralarc.ui
 
 import android.app.Activity
 import android.app.PendingIntent
@@ -111,6 +111,7 @@ import com.keiranhaas.auralarc.storage.LibrarySourcePreferences
 import com.keiranhaas.auralarc.storage.LibraryViewModePreferences
 import com.keiranhaas.auralarc.storage.ListeningStatsStore
 import com.keiranhaas.auralarc.storage.LyricsAvailabilityStore
+import com.keiranhaas.auralarc.storage.NavidromeEnabledPreferences
 import com.keiranhaas.auralarc.storage.NavigationPreferences
 import com.keiranhaas.auralarc.storage.TodaysPicksPreferences
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
@@ -3361,6 +3362,14 @@ private fun LibrarySourceSelector(
     isLoading: Boolean,
     onSourceSelected: (LibrarySource) -> Unit
 ) {
+    if (
+        !NavidromeEnabledPreferences.isEnabled(
+            androidx.compose.ui.platform.LocalContext.current
+        )
+    ) {
+        return
+    }
+
     val motionEnabled =
         rememberAuralArcMotionEnabled()
 
