@@ -82,7 +82,7 @@ import com.keiranhaas.auralarc.ui.components.PopIcon
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 import com.keiranhaas.auralarc.ui.theme.MorphSlot
 import com.keiranhaas.auralarc.ui.theme.morphSlot
-import com.keiranhaas.auralarc.utils.audioQualitySummary
+import com.keiranhaas.auralarc.ui.components.AudioQualityLabel
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -676,13 +676,8 @@ private fun NowPlayingMainContent(
             )
         }
 
-        Text(
-            text = audioQualitySummary(
-                currentTrack
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = AuralArcStyle.TextSecondary,
-            textAlign = TextAlign.Center,
+        AudioQualityLabel(
+            track = currentTrack,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
