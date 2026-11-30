@@ -94,6 +94,11 @@ import com.keiranhaas.auralarc.utils.UpdateChecker
 import com.keiranhaas.auralarc.utils.UpdateResult
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.keiranhaas.auralarc.storage.NavidromeEnabledPreferences
+import com.keiranhaas.auralarc.ui.setup.FirstRunSetupScreen
 
 @Composable
 fun SettingsScreen(
@@ -730,8 +735,45 @@ fun AboutSettingsScreen(
         )
     }
 
-    SettingsMenuScaffold(
-        title = "About AuralArc",
+        var showSetupAgain by remember {
+            mutableStateOf(
+                false
+            )
+        }
+
+        if (
+            showSetupAgain
+        ) {
+            Dialog(
+                onDismissRequest = {
+                    showSetupAgain =
+                        false
+                },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false
+                )
+            ) {
+                FirstRunSetupScreen(
+                    optionalOnly = true,
+                    onFinished = {
+                        showSetupAgain =
+                            false
+                    }
+                )
+            }
+        }
+
+        SettingsIconRow(
+            title = "Run Setup Again",
+            icon = Icons.Default.Refresh,
+            onClick = {
+                showSetupAgain =
+                    true
+            }
+        )
+
+        SettingsIconRow(
+            title = "About AuralArc",
         navController = navController
     ) {
         Column(
@@ -1223,29 +1265,68 @@ private fun shareCrashLog(
 fun NavidromeMenuScreen(
     navController: NavHostController
 ) {
+    val context =
+        LocalContext.current
+
+    var navidromeEnabled by remember {
+        mutableStateOf(
+            NavidromeEnabledPreferences.isEnabled(
+                context
+            )
+        )
+    }
+
     SettingsMenuScaffold(
         title = "Navidrome",
         navController = navController
     ) {
-        SettingsIconRow(
-            title = "Server Settings",
-            icon = Icons.Default.Settings,
-            onClick = {
-                navController.navigate(
-                    Screen.NavidromeSettings.route
+        SettingsToggleCard(
+            title = "Enable Navidrome",
+            subtitle = "Show the Navidrome option in your library and unlock server settings.",
+            checked = navidromeEnabled,
+            onCheckedChange = { enabled ->
+                navidromeEnabled =
+                    enabled
+
+                NavidromeEnabledPreferences.setEnabled(
+                    context,
+                    enabled
                 )
+
+                if (
+                    !enabled
+                ) {
+                    com.keiranhaas.auralarc.storage.LibrarySourcePreferences.saveLibrarySource(
+                        context,
+                        com.keiranhaas.auralarc.data.LibrarySource.LOCAL
+                    )
+                }
             }
         )
 
-        SettingsIconRow(
-            title = "Diagnostics",
-            icon = Icons.Default.BugReport,
-            onClick = {
-                navController.navigate(
-                    Screen.NavidromeDiagnostics.route
-                )
-            }
-        )
+        if (
+            navidromeEnabled
+        ) {
+            SettingsIconRow(
+                title = "Server Settings",
+                icon = Icons.Default.Settings,
+                onClick = {
+                    navController.navigate(
+                        Screen.NavidromeSettings.route
+                    )
+                }
+            )
+
+            SettingsIconRow(
+                title = "Diagnostics",
+                icon = Icons.Default.BugReport,
+                onClick = {
+                    navController.navigate(
+                        Screen.NavidromeDiagnostics.route
+                    )
+                }
+            )
+        }
     }
 }
 
