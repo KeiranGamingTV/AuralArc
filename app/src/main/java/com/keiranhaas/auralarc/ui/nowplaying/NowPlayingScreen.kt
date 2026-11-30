@@ -487,9 +487,10 @@ private fun NowPlayingMainContent(
                             .morphSlot(
                                 MorphSlot.NowPlayingTitle
                             ),
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         color = AuralArcStyle.TextPrimary,
                         maxLines = 1,
+                        badgeScale = 0.8f,
                         horizontalArrangement =
                             Arrangement.Start,
                         marqueeWhenOverflow = true,
@@ -498,7 +499,7 @@ private fun NowPlayingMainContent(
                 } else {
                     Text(
                         text = PlayerManager.currentTitle.value,
-                        style = MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = AuralArcStyle.TextPrimary,
                         maxLines = 1,
@@ -514,7 +515,7 @@ private fun NowPlayingMainContent(
 
                 Spacer(
                     modifier = Modifier.height(
-                        7.dp
+                        3.dp
                     )
                 )
 
@@ -523,7 +524,7 @@ private fun NowPlayingMainContent(
                         PlayerManager.currentArtist.value.ifBlank {
                             "Unknown Artist"
                         },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Normal,
                     color = AuralArcStyle.TextSecondary,
                     maxLines = 1,
@@ -596,7 +597,10 @@ private fun NowPlayingMainContent(
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
-            AuralArcSlider(
+            AuralArcSeekBar(
+                dragging = userIsSeeking,
+                playing = PlayerManager.isPlaying.value,
+                speed = PlayerManager.playbackSpeed.value,
                 value =
                     if (
                         userIsSeeking
@@ -947,6 +951,8 @@ private fun NowPlayingMainContent(
             }
         }
 
+        }
+
         if (
             currentTrack != null
         ) {
@@ -967,6 +973,7 @@ private fun NowPlayingMainContent(
                 }
             )
         }
+    }
     }
 }
 
