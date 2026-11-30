@@ -66,6 +66,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.keiranhaas.auralarc.analysis.AudioAnalysisRunner
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.player.AudioProcessingState
 import com.keiranhaas.auralarc.storage.AudioTagEditResult
@@ -104,6 +105,19 @@ fun TrackInfoScreen(
     ) {
         value = withContext(Dispatchers.IO) {
             readExtraTagRows(
+                context.applicationContext,
+                track
+            )
+        }
+    }
+
+    val analysisRows by produceState<List<Pair<String, String>>?>(
+        initialValue = null,
+        track.uri,
+        track.dateModifiedMillis
+    ) {
+        value = withContext(Dispatchers.IO) {
+            readAnalysisRows(
                 context.applicationContext,
                 track
             )
@@ -345,6 +359,19 @@ fun TrackInfoScreen(
                     icon = Icons.AutoMirrored.Filled.Label,
                     rows = extraTagRows ?: listOf(
                         "Status" to "Reading tags..."
+                    ),
+                    initiallyExpanded = false
+                )
+            }
+
+
+            item {
+                TrackInfoSectionCard(
+                    title = "Audio Analysis",
+                    subtitle = "Peak, loudness, dynamic range, clipping, bandwidth, and a bitrate check. Calculated from the decoded audio.",
+                    icon = Icons.Default.GraphicEq,
+                    rows = analysisRows ?: listOf(
+                        "Status" to "Analyzing audio..."
                     ),
                     initiallyExpanded = false
                 )
@@ -1348,4 +1375,35 @@ private fun readExtraTagRows(
     } else {
         rows
     }
+}
+
+
+private suspend fun readAnalysisRows(
+    context: Context,
+    track: MusicTrack
+): List<Pair<String, String>> {
+    if (
+        track.sourceType.contains(
+            "Navidrome",
+            ignoreCase = true
+        ) ||
+        track.uri.startsWith(
+            "http",
+            ignoreCase = true
+        )
+    ) {
+        return listOf(
+            "Source" to "Audio analysis only runs on local files. This track streams from Navidrome."
+        )
+    }
+
+    val result = AudioAnalysisRunner.analyze(
+        context,
+        track
+    )
+
+    return AudioAnalysisRunner.buildRows(
+        track,
+        result
+    )
 }
