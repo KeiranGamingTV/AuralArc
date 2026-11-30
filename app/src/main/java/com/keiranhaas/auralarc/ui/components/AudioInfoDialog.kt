@@ -2,6 +2,7 @@ package com.keiranhaas.auralarc.ui.components
 
 import android.content.Context
 import android.media.AudioManager
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,15 +20,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Speaker
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +42,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,26 +54,35 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.keiranhaas.auralarc.data.MusicTrack
 import com.keiranhaas.auralarc.player.AudioSignalPath
+import com.keiranhaas.auralarc.player.PlayerManager
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 import com.keiranhaas.auralarc.utils.audioDetailRows
 import com.keiranhaas.auralarc.utils.audioQualitySummary
 import com.keiranhaas.auralarc.utils.formatSampleRate
 
-private val StatusGood = Color(0xFF4CAF50)
-private val StatusWarn = Color(0xFFFFB300)
+private val WarnColor = Color(0xFFFFB300)
 
-private enum class StageStatus {
-    GOOD,
-    INFO,
+private enum class LineKind {
+    ACCENT,
+    PLAIN,
+    HEADING,
     WARN
 }
 
+private class InfoLine(
+    val text: String,
+    val kind: LineKind = LineKind.PLAIN
+)
+
+private class StageIcon(
+    val vector: ImageVector? = null,
+    val badge: String = ""
+)
+
 private class AudioInfoStage(
     val title: String,
-    val headline: String,
-    val status: StageStatus,
-    val rows: List<Pair<String, String>>,
-    val note: String = ""
+    val icon: StageIcon,
+    val lines: List<InfoLine>
 )
 
 @Composable
@@ -158,16 +176,6 @@ fun AudioInfoDialog(
             )
         }
 
-    val qualityTag =
-        when {
-            track.lossless == true &&
-                    track.isHighResolution -> "Hi-Res Lossless"
-
-            track.lossless == true -> "Lossless"
-            track.lossless == false -> "Lossy"
-            else -> ""
-        }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -177,61 +185,55 @@ fun AudioInfoDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(
-                    0.92f
+                    0.94f
                 )
                 .widthIn(
-                    max = 460.dp
+                    max = 480.dp
                 )
                 .heightIn(
-                    max = 640.dp
+                    max = 720.dp
                 ),
             shape = AuralArcStyle.LargeShape,
             color = AuralArcStyle.Surface
         ) {
             Column(
                 modifier = Modifier.padding(
-                    20.dp
+                    start = 22.dp,
+                    end = 22.dp,
+                    top = 22.dp,
+                    bottom = 18.dp
                 )
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.SpaceBetween,
                     verticalAlignment =
                         Alignment.CenterVertically
                 ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = AuralArcStyle.PurpleBright,
+                        modifier = Modifier.size(
+                            30.dp
+                        )
+                    )
+
+                    Spacer(
+                        modifier = Modifier.width(
+                            14.dp
+                        )
+                    )
+
                     Text(
                         text = "Audio Info",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = AuralArcStyle.TextPrimary
                     )
-
-                    if (
-                        qualityTag.isNotEmpty()
-                    ) {
-                        Text(
-                            text = qualityTag,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = AuralArcStyle.TextPrimary,
-                            modifier = Modifier
-                                .clip(
-                                    AuralArcStyle.ExtraSmallShape
-                                )
-                                .background(
-                                    AuralArcStyle.SurfaceBright
-                                )
-                                .padding(
-                                    horizontal = 10.dp,
-                                    vertical = 4.dp
-                                )
-                        )
-                    }
                 }
 
                 Spacer(
                     modifier = Modifier.height(
-                        16.dp
+                        18.dp
                     )
                 )
 
@@ -252,27 +254,6 @@ fun AudioInfoDialog(
                         )
                     }
                 }
-
-                Spacer(
-                    modifier = Modifier.height(
-                        8.dp
-                    )
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement =
-                        Arrangement.End
-                ) {
-                    TextButton(
-                        onClick = onDismiss
-                    ) {
-                        Text(
-                            text = "Close",
-                            color = AuralArcStyle.PurpleBright
-                        )
-                    }
-                }
             }
         }
     }
@@ -283,14 +264,8 @@ private fun AudioInfoStageRow(
     stage: AudioInfoStage,
     last: Boolean
 ) {
-    val color =
-        when (
-            stage.status
-        ) {
-            StageStatus.GOOD -> StatusGood
-            StageStatus.WARN -> StatusWarn
-            StageStatus.INFO -> AuralArcStyle.PurpleBright
-        }
+    val arrowColor =
+        AuralArcStyle.TextSecondary
 
     Row(
         modifier = Modifier
@@ -302,46 +277,113 @@ private fun AudioInfoStageRow(
         Column(
             modifier = Modifier
                 .width(
-                    22.dp
+                    44.dp
                 )
                 .fillMaxHeight(),
             horizontalAlignment =
                 Alignment.CenterHorizontally
         ) {
             Box(
-                modifier = Modifier
-                    .padding(
-                        top = 3.dp
+                modifier = Modifier.size(
+                    38.dp
+                ),
+                contentAlignment =
+                    Alignment.Center
+            ) {
+                if (
+                    stage.icon.vector != null
+                ) {
+                    Icon(
+                        imageVector = stage.icon.vector,
+                        contentDescription = null,
+                        tint = AuralArcStyle.PurpleBright,
+                        modifier = Modifier.size(
+                            30.dp
+                        )
                     )
-                    .size(
-                        12.dp
+                } else if (
+                    stage.icon.badge.isNotEmpty()
+                ) {
+                    Text(
+                        text = stage.icon.badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = AuralArcStyle.PurpleBright,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(
+                                AuralArcStyle.ExtraSmallShape
+                            )
+                            .background(
+                                AuralArcStyle.SurfaceBright
+                            )
+                            .padding(
+                                horizontal = 5.dp,
+                                vertical = 3.dp
+                            )
                     )
-                    .clip(
-                        CircleShape
-                    )
-                    .background(
-                        color
-                    )
-            )
+                }
+            }
 
             if (
                 !last
             ) {
-                Box(
+                Canvas(
                     modifier = Modifier
-                        .padding(
-                            top = 4.dp
-                        )
                         .width(
-                            2.dp
+                            14.dp
                         )
                         .weight(
                             1f
                         )
-                        .background(
-                            AuralArcStyle.Divider
+                        .padding(
+                            vertical = 6.dp
                         )
-                )
+                ) {
+                    val x =
+                        size.width / 2f
+
+                    val head =
+                        5.dp.toPx()
+
+                    drawLine(
+                        color = arrowColor,
+                        start = Offset(
+                            x,
+                            0f
+                        ),
+                        end = Offset(
+                            x,
+                            size.height - head
+                        ),
+                        strokeWidth = 1.5.dp.toPx()
+                    )
+
+                    val arrow =
+                        Path().apply {
+                            moveTo(
+                                x - head,
+                                size.height - head * 1.4f
+                            )
+
+                            lineTo(
+                                x + head,
+                                size.height - head * 1.4f
+                            )
+
+                            lineTo(
+                                x,
+                                size.height
+                            )
+
+                            close()
+                        }
+
+                    drawPath(
+                        path = arrow,
+                        color = arrowColor
+                    )
+                }
             }
         }
 
@@ -351,69 +393,63 @@ private fun AudioInfoStageRow(
                     1f
                 )
                 .padding(
-                    start = 10.dp,
+                    start = 14.dp,
                     bottom = if (
                         last
                     ) {
                         0.dp
                     } else {
-                        20.dp
+                        16.dp
                     }
                 )
         ) {
             Text(
-                text = stage.title.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = AuralArcStyle.TextMuted
+                text = stage.title,
+                style = MaterialTheme.typography.titleLarge,
+                color = AuralArcStyle.TextPrimary
             )
 
-            Text(
-                text = stage.headline,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = color
-            )
-
-            stage.rows.forEach { (label, value) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            top = 5.dp
-                        )
+            stage.lines.forEach { line ->
+                when (
+                    line.kind
                 ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AuralArcStyle.TextMuted,
-                        modifier = Modifier.width(
-                            112.dp
+                    LineKind.HEADING -> Text(
+                        text = line.text,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = AuralArcStyle.TextPrimary,
+                        modifier = Modifier.padding(
+                            top = 10.dp
                         )
                     )
 
-                    Text(
-                        text = value,
-                        style = MaterialTheme.typography.bodySmall,
+                    LineKind.ACCENT -> Text(
+                        text = line.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = AuralArcStyle.PurpleBright,
+                        modifier = Modifier.padding(
+                            top = 2.dp
+                        )
+                    )
+
+                    LineKind.WARN -> Text(
+                        text = line.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = WarnColor,
+                        modifier = Modifier.padding(
+                            top = 2.dp
+                        )
+                    )
+
+                    LineKind.PLAIN -> Text(
+                        text = line.text,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = AuralArcStyle.TextPrimary,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(
-                            1f
+                        modifier = Modifier.padding(
+                            top = 2.dp
                         )
                     )
                 }
-            }
-
-            if (
-                stage.note.isNotBlank()
-            ) {
-                Text(
-                    text = stage.note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AuralArcStyle.TextMuted,
-                    modifier = Modifier.padding(
-                        top = 8.dp
-                    )
-                )
             }
         }
     }
@@ -428,45 +464,20 @@ private fun buildAudioInfoStages(
             track
         ).toMap()
 
-    val sourceRows =
-        listOf(
-            "Codec" to "Codec",
-            "Container" to "Container",
-            "Bit Depth" to "Bit depth",
-            "Sample Rate" to "Sample rate",
-            "Bitrate" to "Bitrate",
-            "Channels" to "Channels",
-            "Lossless / Lossy" to "Type"
-        ).mapNotNull { (key, label) ->
-            val value =
-                detail[key]
+    fun known(
+        key: String
+    ): String {
+        val value =
+            detail[key].orEmpty()
 
-            if (
-                value.isNullOrBlank() ||
-                value == "Unavailable"
-            ) {
-                null
-            } else {
-                label to value
-            }
+        return if (
+            value == "Unavailable"
+        ) {
+            ""
+        } else {
+            value
         }
-
-    val source =
-        AudioInfoStage(
-            title = "Source",
-            headline = audioQualitySummary(
-                track
-            ),
-            status =
-                if (
-                    track.lossless == true
-                ) {
-                    StageStatus.GOOD
-                } else {
-                    StageStatus.INFO
-                },
-            rows = sourceRows
-        )
+    }
 
     val pcmRow =
         AudioSignalPath.sourceRows(
@@ -475,68 +486,23 @@ private fun buildAudioInfoStages(
             it.first == "Encoding"
         }
 
-    val decoder =
-        AudioInfoStage(
-            title = "Decoder",
-            headline = "Decoded to PCM",
-            status = StageStatus.INFO,
-            rows = buildList {
-                add(
-                    "Decoder" to "Android MediaCodec (Media3)"
-                )
-
-                if (
-                    pcmRow != null
-                ) {
-                    add(
-                        "PCM format" to pcmRow.second
-                    )
-                }
-            }
-        )
-
     val processingRows =
         AudioSignalPath.processingRows(
             context
-        )
-
-    val activeProcessing =
-        processingRows.filter { (_, value) ->
-            value != "Off" &&
-                    value != "None" &&
-                    !value.startsWith(
-                        "Enabled, idle"
-                    )
-        }
-
-    val processing =
-        AudioInfoStage(
-            title = "Processing",
-            headline =
-                if (
-                    activeProcessing.isEmpty()
-                ) {
-                    "None, signal passes unchanged"
-                } else {
-                    "Active: " + activeProcessing.joinToString(
-                        ", "
-                    ) { it.first }
-                },
-            status =
-                if (
-                    activeProcessing.isEmpty()
-                ) {
-                    StageStatus.GOOD
-                } else {
-                    StageStatus.INFO
-                },
-            rows = processingRows
         )
 
     val outputRows =
         AudioSignalPath.outputRows(
             context
         )
+
+    fun output(
+        label: String
+    ): String {
+        return outputRows.firstOrNull {
+            it.first == label
+        }?.second.orEmpty()
+    }
 
     val manager =
         context.getSystemService(
@@ -551,57 +517,399 @@ private fun buildAudioInfoStages(
     val sourceRate =
         track.sampleRate
 
-    val deviceName =
-        outputRows.firstOrNull {
-            it.first == "Output device"
-        }?.second.orEmpty()
-
     val resampled =
         sourceRate > 0 &&
                 mixerRate != null &&
                 sourceRate != mixerRate
 
-    val outputHeadline =
-        when {
-            resampled ->
-                "Resampled by Android: " +
-                        "${formatSampleRate(sourceRate)} to " +
-                        formatSampleRate(mixerRate!!)
-
-            mixerRate != null && sourceRate == mixerRate ->
-                "Matches the Android mixer rate"
-
-            deviceName.isNotBlank() ->
-                deviceName
-
-            else ->
-                "Output"
-        }
-
-    val output =
-        AudioInfoStage(
-            title = "Output",
-            headline = outputHeadline,
-            status =
-                if (
-                    resampled
-                ) {
-                    StageStatus.WARN
-                } else {
-                    StageStatus.GOOD
-                },
-            rows = outputRows.filter {
-                it.first != "Bit-perfect"
-            },
-            note = outputRows.firstOrNull {
-                it.first == "Bit-perfect"
-            }?.second.orEmpty()
+    val sourceRateText =
+        formatSampleRate(
+            sourceRate
         )
 
+    val mixerRateText =
+        if (
+            mixerRate != null
+        ) {
+            formatSampleRate(
+                mixerRate
+            )
+        } else {
+            ""
+        }
+
+    val player =
+        try {
+            PlayerManager.getPlayer(
+                context
+            )
+        } catch (_: Exception) {
+            null
+        }
+
+    val libraryName =
+        if (
+            track.sourceType.contains(
+                "Navidrome",
+                ignoreCase = true
+            )
+        ) {
+            "Navidrome"
+        } else {
+            "Local library"
+        }
+
+    val libraryLines =
+        mutableListOf<InfoLine>()
+
+    if (
+        player != null &&
+        player.mediaItemCount > 0
+    ) {
+        libraryLines +=
+            InfoLine(
+                "$libraryName - ${player.currentMediaItemIndex + 1} / ${player.mediaItemCount}",
+                LineKind.ACCENT
+            )
+    } else {
+        libraryLines +=
+            InfoLine(
+                libraryName,
+                LineKind.ACCENT
+            )
+    }
+
+    val trackLines =
+        mutableListOf<InfoLine>()
+
+    val bitrate =
+        known(
+            "Bitrate"
+        )
+
+    trackLines +=
+        InfoLine(
+            listOf(
+                audioQualitySummary(
+                    track
+                ),
+                bitrate
+            ).filter {
+                it.isNotBlank()
+            }.joinToString(
+                " "
+            ),
+            LineKind.ACCENT
+        )
+
+    val channels =
+        known(
+            "Channels"
+        )
+
+    if (
+        channels.isNotBlank()
+    ) {
+        trackLines +=
+            InfoLine(
+                channels,
+                LineKind.ACCENT
+            )
+    }
+
+    trackLines +=
+        InfoLine(
+            "Gapless",
+            LineKind.ACCENT
+        )
+
+    val lossless =
+        known(
+            "Lossless / Lossy"
+        )
+
+    if (
+        lossless.isNotBlank() &&
+        lossless != "Unknown"
+    ) {
+        trackLines +=
+            InfoLine(
+                lossless
+            )
+    }
+
+    val codecBadge =
+        known(
+            "Codec"
+        ).take(
+            5
+        ).uppercase()
+
+    val decoderLines =
+        mutableListOf(
+            InfoLine(
+                "Android MediaCodec (Media3)"
+            )
+        )
+
+    if (
+        pcmRow != null
+    ) {
+        decoderLines +=
+            InfoLine(
+                "Decodes to ${pcmRow.second}"
+            )
+    }
+
+    val resamplerLines =
+        if (
+            resampled
+        ) {
+            listOf(
+                InfoLine(
+                    "Android resamples $sourceRateText to $mixerRateText",
+                    LineKind.WARN
+                )
+            )
+        } else {
+            listOf(
+                InfoLine(
+                    "No resampling"
+                )
+            )
+        }
+
+    val dspLines =
+        mutableListOf<InfoLine>()
+
+    if (
+        pcmRow != null
+    ) {
+        dspLines +=
+            InfoLine(
+                pcmRow.second,
+                LineKind.ACCENT
+            )
+    }
+
+    if (
+        sourceRateText.isNotBlank()
+    ) {
+        dspLines +=
+            InfoLine(
+                sourceRateText,
+                LineKind.ACCENT
+            )
+    }
+
+    for ((label, value) in processingRows) {
+        dspLines +=
+            InfoLine(
+                label,
+                LineKind.HEADING
+            )
+
+        dspLines +=
+            InfoLine(
+                value,
+                if (
+                    value == "Off" ||
+                    value == "None"
+                ) {
+                    LineKind.PLAIN
+                } else {
+                    LineKind.ACCENT
+                }
+            )
+    }
+
+    val outputLines =
+        mutableListOf(
+            InfoLine(
+                "Android AudioTrack (Media3)"
+            )
+        )
+
+    if (
+        mixerRateText.isNotBlank()
+    ) {
+        outputLines +=
+            InfoLine(
+                "$mixerRateText mixer",
+                LineKind.ACCENT
+            )
+    }
+
+    val buffer =
+        output(
+            "Buffer size"
+        )
+
+    if (
+        buffer.isNotBlank()
+    ) {
+        outputLines +=
+            InfoLine(
+                "Buffer",
+                LineKind.HEADING
+            )
+
+        outputLines +=
+            InfoLine(
+                buffer,
+                LineKind.ACCENT
+            )
+    }
+
+    val bitPerfect =
+        output(
+            "Bit-perfect"
+        )
+
+    if (
+        bitPerfect.isNotBlank()
+    ) {
+        outputLines +=
+            InfoLine(
+                "Bit-perfect",
+                LineKind.HEADING
+            )
+
+        outputLines +=
+            InfoLine(
+                bitPerfect
+            )
+    }
+
+    val device =
+        output(
+            "Output device"
+        )
+
+    val deviceLines =
+        mutableListOf<InfoLine>()
+
+    deviceLines +=
+        InfoLine(
+            device.ifBlank {
+                "Unknown"
+            }
+        )
+
+    if (
+        resampled
+    ) {
+        deviceLines +=
+            InfoLine(
+                "$sourceRateText \u2192 $mixerRateText",
+                LineKind.WARN
+            )
+    } else if (
+        mixerRateText.isNotBlank()
+    ) {
+        deviceLines +=
+            InfoLine(
+                mixerRateText,
+                LineKind.ACCENT
+            )
+    }
+
+    val deviceMax =
+        output(
+            "Device max rate"
+        )
+
+    if (
+        deviceMax.isNotBlank()
+    ) {
+        deviceLines +=
+            InfoLine(
+                "Supports up to $deviceMax",
+                LineKind.ACCENT
+            )
+    }
+
+    val bluetoothCodec =
+        output(
+            "Bluetooth codec"
+        )
+
+    if (
+        bluetoothCodec.isNotBlank()
+    ) {
+        deviceLines +=
+            InfoLine(
+                "Bluetooth codec: $bluetoothCodec"
+            )
+    }
+
+    val deviceIcon =
+        when {
+            device.contains(
+                "Bluetooth",
+                ignoreCase = true
+            ) -> Icons.Default.Bluetooth
+
+            device.contains(
+                "USB",
+                ignoreCase = true
+            ) -> Icons.Default.Usb
+
+            device.contains(
+                "speaker",
+                ignoreCase = true
+            ) -> Icons.Default.Speaker
+
+            else -> Icons.Default.Headphones
+        }
+
     return listOf(
-        source,
-        decoder,
-        processing,
-        output
+        AudioInfoStage(
+            title = "Library",
+            icon = StageIcon(
+                vector = Icons.Default.LibraryMusic
+            ),
+            lines = libraryLines
+        ),
+        AudioInfoStage(
+            title = "Track",
+            icon = StageIcon(
+                badge = codecBadge
+            ),
+            lines = trackLines
+        ),
+        AudioInfoStage(
+            title = "Decoder",
+            icon = StageIcon(
+                vector = Icons.Default.Memory
+            ),
+            lines = decoderLines
+        ),
+        AudioInfoStage(
+            title = "Resampler",
+            icon = StageIcon(),
+            lines = resamplerLines
+        ),
+        AudioInfoStage(
+            title = "DSP",
+            icon = StageIcon(
+                vector = Icons.Default.GraphicEq
+            ),
+            lines = dspLines
+        ),
+        AudioInfoStage(
+            title = "Output",
+            icon = StageIcon(
+                badge = "OUT"
+            ),
+            lines = outputLines
+        ),
+        AudioInfoStage(
+            title = "Output Device",
+            icon = StageIcon(
+                vector = deviceIcon
+            ),
+            lines = deviceLines
+        )
     )
 }
