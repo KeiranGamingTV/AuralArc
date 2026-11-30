@@ -431,6 +431,9 @@ object CrossfadeManager {
         newGhost.volume =
             0f
 
+        newGhost.playbackParameters =
+            player.playbackParameters
+
         newGhost.setMediaItem(
             item
         )

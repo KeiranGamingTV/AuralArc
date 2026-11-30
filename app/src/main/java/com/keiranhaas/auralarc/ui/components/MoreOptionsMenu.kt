@@ -47,7 +47,9 @@ fun MoreOptionsButton(
     showAddAlbumToPlaylist: Boolean = true,
     showAddToQueue: Boolean = true,
     showPlayNext: Boolean = true,
-    onOpenTrackInfo: ((MusicTrack) -> Unit)? = null
+    onOpenTrackInfo: ((MusicTrack) -> Unit)? = null,
+    onOpenSleepTimer: (() -> Unit)? = null,
+    onOpenPlaybackSpeed: (() -> Unit)? = null
 ) {
 
     val context =
@@ -235,6 +237,36 @@ fun MoreOptionsButton(
                     )
                 }
             )
+
+            if (
+                onOpenSleepTimer != null
+            ) {
+                DropdownMenuItem(
+                    modifier = Modifier.menuReveal(5),
+                    text = { Text(text = "Sleep Timer") },
+                    onClick = {
+                        expanded =
+                            false
+
+                        onOpenSleepTimer()
+                    }
+                )
+            }
+
+            if (
+                onOpenPlaybackSpeed != null
+            ) {
+                DropdownMenuItem(
+                    modifier = Modifier.menuReveal(6),
+                    text = { Text(text = "Playback Speed") },
+                    onClick = {
+                        expanded =
+                            false
+
+                        onOpenPlaybackSpeed()
+                    }
+                )
+            }
         }
     }
 

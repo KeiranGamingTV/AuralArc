@@ -35,6 +35,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.json.JSONArray
 import kotlin.math.abs
+import androidx.media3.common.PlaybackParameters
+import com.keiranhaas.auralarc.storage.PlaybackSpeedPreferences
 
 @UnstableApi
 object PlayerManager {
@@ -166,6 +168,36 @@ object PlayerManager {
 
     val currentPosition =
         mutableLongStateOf(0L)
+
+
+    val playbackSpeed =
+        mutableStateOf(1f)
+
+    fun setPlaybackSpeed(
+        context: Context,
+        speed: Float
+    ) {
+        val value =
+            speed.coerceIn(
+                PlaybackSpeedPreferences.MIN_SPEED,
+                PlaybackSpeedPreferences.MAX_SPEED
+            )
+
+        PlaybackSpeedPreferences.setSpeed(
+            context,
+            value
+        )
+
+        playbackSpeed.value =
+            value
+
+        player?.setPlaybackParameters(
+            PlaybackParameters(
+                value,
+                1f
+            )
+        )
+    }
 
     val duration =
         mutableLongStateOf(0L)
@@ -455,6 +487,21 @@ object PlayerManager {
                 )
                 .build()
                 .also { exoPlayer ->
+                    val savedSpeed =
+                        PlaybackSpeedPreferences.getSpeed(
+                            context.applicationContext
+                        )
+
+                    playbackSpeed.value =
+                        savedSpeed
+
+                    exoPlayer.setPlaybackParameters(
+                        PlaybackParameters(
+                            savedSpeed,
+                            1f
+                        )
+                    )
+
                     exoPlayer.addListener(
                         object : Player.Listener {
                             override fun onIsPlayingChanged(

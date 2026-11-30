@@ -86,6 +86,8 @@ import com.keiranhaas.auralarc.ui.components.AudioQualityLabel
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
+import com.keiranhaas.auralarc.ui.components.PlaybackSpeedDialog
+import com.keiranhaas.auralarc.ui.components.SleepTimerDialog
 
 private val DuetSingerOneColor =
     Color(
@@ -866,6 +868,36 @@ private fun NowPlayingMainContent(
                     horizontalAlignment =
                     Alignment.CenterHorizontally
                 ) {
+                    var showSleepTimer by remember {
+                        mutableStateOf(
+                            false
+                        )
+                    }
+
+                    var showPlaybackSpeed by remember {
+                        mutableStateOf(
+                            false
+                        )
+                    }
+
+                    if (showSleepTimer) {
+                        SleepTimerDialog(
+                            onDismiss = {
+                                showSleepTimer =
+                                    false
+                            }
+                        )
+                    }
+
+                    if (showPlaybackSpeed) {
+                        PlaybackSpeedDialog(
+                            onDismiss = {
+                                showPlaybackSpeed =
+                                    false
+                            }
+                        )
+                    }
+
                     MoreOptionsButton(
                         track = currentTrack,
                         queueTracks =
@@ -876,6 +908,14 @@ private fun NowPlayingMainContent(
                             },
                         showAddToQueue = false,
                         showPlayNext = false,
+                        onOpenSleepTimer = {
+                            showSleepTimer =
+                                true
+                        },
+                        onOpenPlaybackSpeed = {
+                            showPlaybackSpeed =
+                                true
+                        },
                         onOpenTrackInfo = { track ->
                             TrackInfoNavigationState
                                 .selectedTrack
