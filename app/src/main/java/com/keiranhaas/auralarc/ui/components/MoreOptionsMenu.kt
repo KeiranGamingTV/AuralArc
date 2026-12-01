@@ -48,6 +48,7 @@ fun MoreOptionsButton(
     showAddToQueue: Boolean = true,
     showPlayNext: Boolean = true,
     onOpenTrackInfo: ((MusicTrack) -> Unit)? = null,
+    onNavigateToLibrary: (() -> Unit)? = null,
     onOpenSleepTimer: (() -> Unit)? = null,
     onOpenPlaybackSpeed: (() -> Unit)? = null
 ) {
@@ -225,18 +226,69 @@ fun MoreOptionsButton(
                 )
             }
 
-            DropdownMenuItem(
-                modifier = Modifier.menuReveal(4),
-                text = { Text(text = "Track Info") },
-                onClick = {
-                    expanded =
-                        false
+            if (
+                track.album.isNotBlank() &&
+                !track.album.equals(
+                    "<unknown>",
+                    ignoreCase = true
+                )
+            ) {
+                DropdownMenuItem(
+                    modifier = Modifier.menuReveal(4),
+                    text = { Text(text = "Go to Album") },
+                    onClick = {
+                        expanded =
+                            false
 
-                    onOpenTrackInfo?.invoke(
-                        track
-                    )
-                }
-            )
+                        LibraryRuntimeState.pendingAlbum.value =
+                            track.album
+
+                        onNavigateToLibrary?.invoke()
+                    }
+                )
+            }
+
+            if (
+                !artistCategoryName(
+                    track
+                ).equals(
+                    "Unknown Artist",
+                    ignoreCase = true
+                )
+            ) {
+                DropdownMenuItem(
+                    modifier = Modifier.menuReveal(5),
+                    text = { Text(text = "Go to Artist") },
+                    onClick = {
+                        expanded =
+                            false
+
+                        LibraryRuntimeState.pendingArtist.value =
+                            artistCategoryName(
+                                track
+                            )
+
+                        onNavigateToLibrary?.invoke()
+                    }
+                )
+            }
+
+            if (
+                onOpenTrackInfo != null
+            ) {
+                DropdownMenuItem(
+                    modifier = Modifier.menuReveal(4),
+                    text = { Text(text = "Track Info") },
+                    onClick = {
+                        expanded =
+                            false
+
+                        onOpenTrackInfo(
+                            track
+                        )
+                    }
+                )
+            }
 
             if (
                 onOpenSleepTimer != null

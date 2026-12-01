@@ -46,6 +46,7 @@ import com.keiranhaas.auralarc.player.QueueManager
 import com.keiranhaas.auralarc.storage.PlaylistStore
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
+import com.keiranhaas.auralarc.navigation.Screen
 
 @Composable
 fun QueueScreen(
@@ -91,13 +92,6 @@ fun QueueScreen(
     val currentIndex =
         QueueManager.currentIndex
 
-    /*
-     * Scroll to the currently-playing song once when the Queue
-     * screen first opens.
-     *
-     * After that, the user's scroll position belongs to the user.
-     * Queue edits must not force the list back to currentIndex.
-     */
     LaunchedEffect(
         Unit
     ) {
@@ -214,6 +208,7 @@ fun QueueScreen(
                             canMoveUp = index > 0,
                             canMoveDown = index < queue.lastIndex,
                             queueTracks = queue,
+                            navController = navController,
 
                             onClick = {
                                 val selectedTrack =
@@ -237,13 +232,6 @@ fun QueueScreen(
                                     index
                                 )
 
-                                /*
-                                 * Important:
-                                 *
-                                 * The visible QueueManager order has changed.
-                                 * Now rebuild Media3's actual playlist so playback
-                                 * follows the same order.
-                                 */
                                 PlayerManager.syncPlayerPlaylistToQueueOrder(
                                     context = context
                                 )
@@ -254,10 +242,6 @@ fun QueueScreen(
                                     index
                                 )
 
-                                /*
-                                 * Keep the real Media3 playlist synchronized
-                                 * with the newly reordered queue.
-                                 */
                                 PlayerManager.syncPlayerPlaylistToQueueOrder(
                                     context = context
                                 )
@@ -396,6 +380,7 @@ private fun QueueTrackRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     queueTracks: List<MusicTrack>,
+    navController: NavHostController,
     onClick: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -532,6 +517,20 @@ private fun QueueTrackRow(
             MoreOptionsButton(
                 track = track,
                 queueTracks = queueTracks,
+                onNavigateToLibrary = {
+                    navController.popBackStack(
+                        Screen.Library.route,
+                        false
+                    )
+                },
+                onOpenTrackInfo = { selected ->
+                    TrackInfoNavigationState.selectedTrack.value =
+                        selected
+
+                    navController.navigate(
+                        Screen.TrackInfo.route
+                    )
+                }
             )
         }
     }

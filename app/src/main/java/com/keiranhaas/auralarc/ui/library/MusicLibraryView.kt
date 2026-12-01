@@ -882,6 +882,69 @@ fun MusicLibraryView(
     }
 
     LaunchedEffect(
+        LibraryRuntimeState.pendingAlbum.value,
+        LibraryRuntimeState.pendingArtist.value
+    ) {
+        val album =
+            LibraryRuntimeState.pendingAlbum.value
+
+        val artist =
+            LibraryRuntimeState.pendingArtist.value
+
+        if (
+            album != null
+        ) {
+            searchQuery =
+                ""
+
+            selectRootTab(
+                LibraryRootTab.LIBRARY
+            )
+
+            selectLibraryMode(
+                LibraryMode.ALBUMS
+            )
+
+            selectedPlaylistId =
+                null
+
+            selectedArtist =
+                null
+
+            selectedAlbum =
+                album
+        } else if (
+            artist != null
+        ) {
+            searchQuery =
+                ""
+
+            selectRootTab(
+                LibraryRootTab.LIBRARY
+            )
+
+            selectLibraryMode(
+                LibraryMode.ARTISTS
+            )
+
+            selectedPlaylistId =
+                null
+
+            selectedAlbum =
+                null
+
+            selectedArtist =
+                artist
+        }
+
+        LibraryRuntimeState.pendingAlbum.value =
+            null
+
+        LibraryRuntimeState.pendingArtist.value =
+            null
+    }
+
+    LaunchedEffect(
         librarySource,
         tracks
     ) {

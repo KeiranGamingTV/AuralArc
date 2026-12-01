@@ -38,6 +38,16 @@ object LibraryRuntimeState {
             false
         )
 
+    val pendingAlbum =
+        mutableStateOf<String?>(
+            null
+        )
+
+    val pendingArtist =
+        mutableStateOf<String?>(
+            null
+        )
+
     private var localRefreshCompleted =
         false
 

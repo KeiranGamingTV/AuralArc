@@ -929,6 +929,12 @@ private fun NowPlayingMainContent(
                             showPlaybackSpeed =
                                 true
                         },
+                        onNavigateToLibrary = {
+                            navController.popBackStack(
+                                Screen.Library.route,
+                                false
+                            )
+                        },
                         onOpenTrackInfo = { track ->
                             TrackInfoNavigationState
                                 .selectedTrack
