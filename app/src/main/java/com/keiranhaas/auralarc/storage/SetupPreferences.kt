@@ -10,6 +10,12 @@ object SetupPreferences {
     private const val KEY_SETUP_COMPLETE =
         "setup_complete"
 
+    private const val KEY_SETUP_VERSION =
+        "setup_version"
+
+    private const val CURRENT_SETUP_VERSION =
+        2
+
     /*
      * INTERNAL DEVELOPMENT SWITCH ONLY.
      *
@@ -37,7 +43,24 @@ object SetupPreferences {
 
         return !isSetupComplete(
             context
-        )
+        ) ||
+                getSetupVersion(
+                    context
+                ) < CURRENT_SETUP_VERSION
+    }
+
+    private fun getSetupVersion(
+        context: Context
+    ): Int {
+        return context.applicationContext
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
+            .getInt(
+                KEY_SETUP_VERSION,
+                0
+            )
     }
 
     fun isSetupComplete(
@@ -66,6 +89,10 @@ object SetupPreferences {
             .putBoolean(
                 KEY_SETUP_COMPLETE,
                 true
+            )
+            .putInt(
+                KEY_SETUP_VERSION,
+                CURRENT_SETUP_VERSION
             )
             .apply()
     }
