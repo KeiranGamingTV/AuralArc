@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.4.3-blue" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.5-blue" />
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" />
-  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white" />
-  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-2024.06-4285F4?logo=jetpackcompose&logoColor=white" />
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2.21-7F52FF?logo=kotlin&logoColor=white" />
+  <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-2025.12-4285F4?logo=jetpackcompose&logoColor=white" />
   <img alt="Media3" src="https://img.shields.io/badge/AndroidX%20Media3-1.10.1-4285F4" />
   <img alt="Status" src="https://img.shields.io/badge/status-active%20development-orange" />
   <img alt="License" src="https://img.shields.io/badge/license-GPL%203.0-lightgrey" />
@@ -94,7 +94,7 @@ AuralArc makes no network connections unless you configure a Navidrome server or
 * **Liked Songs** collection.
 * **Today's Picks** section on the Home page, available for both Local and Navidrome libraries. It favors your most-played genre and mixes in a few songs from other genres.
 * Recently listened and listening-history-aware features, plus listening statistics.
-* Library clean-up tools and a first-run setup page.
+* Library clean-up tools and a guided first-run setup with live library-scan progress, which you can run again from Settings.
 * Optional **Power Saving Mode** to reduce background work.
 
 ### Playback and queue management
@@ -116,6 +116,8 @@ AuralArc makes no network connections unless you configure a Navidrome server or
 * **Crossfade** between tracks, with its own settings screen.
 * **Driving Mode**: choose Bluetooth devices that switch AuralArc into a simplified driving experience.
 * **Home-screen widgets** in Small, Medium, and Large sizes.
+* **Sleep Timer** with presets and a custom time.
+* **Playback Speed** from 0.5x to 2.0x with pitch preserved, remembered between sessions.
 
 ### Smart Shuffle
 
@@ -177,6 +179,20 @@ AuralArc stores and displays a broad set of metadata when Android or the source 
 
 Tracks reporting **24-bit or higher** bit depth can display an **HD badge**.
 
+**Audio Info** shows each stage a song passes through, from the file to the output.
+
+**Audio Analysis** decodes a local song and measures:
+
+* Integrated, momentary, and short-term loudness (LUFS) and loudness range
+* Sample peak and true peak
+* Dynamic range (DR) and RMS level
+* Clipping, DC offset, and silence (leading, trailing, and gaps)
+* Stereo correlation, balance, and side/mid level
+* Frequency balance and spectral cutoff
+* Suggested track gain and headroom
+
+Results are cached, and every value has an explanation in the app.
+
 > [!IMPORTANT]
 > Android does not expose every part of the final audio output path to normal apps. AuralArc can report track and decoder metadata, but values such as the true hardware DAC path, final Android mixer format, Bluetooth codec state, or guaranteed bit-perfect output may require device-specific verification outside the app.
 
@@ -224,10 +240,12 @@ WAV, AIFF, Opus, AAC, and WMA tags are also read directly from the file, so edit
 * Built-in **Navidrome Diagnostics** screen with a **Run Diagnostics** check for connection troubleshooting.
 * Create and edit Navidrome playlists from inside AuralArc.
 * Clear saved server settings from the app.
+* Turn Navidrome off entirely if you don't use it.
 
 ### Appearance and app tools
 
 * Material 3 interface with optional **Fluid UI Motion** transitions.
+* **Color themes**: Purple, Ocean, Forest, Sunset, and Rose.
 * **What's New** release notes shown after an update.
 * **Send Feedback** opens a GitHub issue with your app and device info filled in.
 * **Share Crash Log** sends the crash reports saved on your device.
@@ -244,18 +262,18 @@ WAV, AIFF, Opus, AAC, and WMA tags are also read directly from the file, so edit
 
 | Component             | Current project configuration             |
 | --------------------- | ----------------------------------------- |
-| Language              | Kotlin `1.9.24`                           |
+| Language              | Kotlin `2.2.21`                           |
 | UI                    | Jetpack Compose                           |
-| Compose BOM           | `2024.06.00`                              |
+| Compose BOM           | `2025.12.01`                              |
 | Playback              | AndroidX Media3 / ExoPlayer `1.10.1`      |
 | Widgets               | Jetpack Glance `1.1.0`                    |
 | Navigation            | Navigation Compose `2.7.7`                |
 | Metadata              | Android media APIs + `jaudiotagger 2.2.3` + built-in tag readers/writers (WAV, AIFF, Opus, AAC, WMA) |
-| Android Gradle Plugin | `8.9.1`                                   |
-| Gradle                | `8.11.1`                                  |
+| Android Gradle Plugin | `8.13.2`                                   |
+| Gradle                | `8.13`                                  |
 | Java / JVM            | Java 17                                   |
 | Minimum SDK           | API 29 — Android 10                       |
-| Target SDK            | API 34                                    |
+| Target SDK            | API 35                                    |
 | Compile SDK           | API 36                                    |
 
 ---
@@ -266,7 +284,7 @@ WAV, AIFF, Opus, AAC, and WMA tags are also read directly from the file, so edit
 
 Before building AuralArc, install:
 
-* A recent version of **Android Studio** compatible with AGP 8.9.x.
+* A recent version of **Android Studio** compatible with AGP 8.13.x.
 * **JDK 17**.
 * Android SDK Platform **36**.
 * An Android device or emulator running **API 29 / Android 10 or newer**.
@@ -309,7 +327,7 @@ app/build/outputs/apk/debug/
 
 ## Local Library Setup
 
-AuralArc can read music from Android's media library and from explicitly selected folders.
+AuralArc can read music from Android's media library and from explicitly selected folders. The first-run setup walks you through this, and **Settings → Run Setup Again** repeats the optional steps whenever you like.
 
 ### Media library access
 
@@ -340,6 +358,8 @@ This asks for **All files access** (Android 11 and newer) and lets AuralArc find
 ---
 
 ## Navidrome Setup
+
+Navidrome can be turned on or off with **Settings → Navidrome → Enable Navidrome**. The first-run setup also asks whether you use it.
 
 To connect a Navidrome server:
 
@@ -404,6 +424,7 @@ A simplified overview:
 
 ```text
 com.keiranhaas.auralarc/
+├── analysis/      # Audio Analysis decoding, loudness, and dynamics measurements
 ├── data/          # Track, playlist, library-source, and identity models
 ├── navidrome/     # Navidrome API, authentication, library, and playlist logic
 ├── navigation/    # Compose navigation routes
