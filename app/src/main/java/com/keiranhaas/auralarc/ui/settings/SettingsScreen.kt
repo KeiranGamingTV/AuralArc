@@ -355,6 +355,43 @@ fun SettingsScreen(
             }
         )
 
+        var showSetupAgain by remember {
+            mutableStateOf(
+                false
+            )
+        }
+
+        if (
+            showSetupAgain
+        ) {
+            Dialog(
+                onDismissRequest = {
+                    showSetupAgain =
+                        false
+                },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false
+                )
+            ) {
+                FirstRunSetupScreen(
+                    optionalOnly = true,
+                    onFinished = {
+                        showSetupAgain =
+                            false
+                    }
+                )
+            }
+        }
+
+        SettingsIconRow(
+            title = "Run Setup Again",
+            icon = Icons.Default.Refresh,
+            onClick = {
+                showSetupAgain =
+                    true
+            }
+        )
+
         SettingsIconRow(
             title = "About AuralArc",
             icon = Icons.Default.Info,
@@ -735,45 +772,8 @@ fun AboutSettingsScreen(
         )
     }
 
-        var showSetupAgain by remember {
-            mutableStateOf(
-                false
-            )
-        }
-
-        if (
-            showSetupAgain
-        ) {
-            Dialog(
-                onDismissRequest = {
-                    showSetupAgain =
-                        false
-                },
-                properties = DialogProperties(
-                    usePlatformDefaultWidth = false
-                )
-            ) {
-                FirstRunSetupScreen(
-                    optionalOnly = true,
-                    onFinished = {
-                        showSetupAgain =
-                            false
-                    }
-                )
-            }
-        }
-
-        SettingsIconRow(
-            title = "Run Setup Again",
-            icon = Icons.Default.Refresh,
-            onClick = {
-                showSetupAgain =
-                    true
-            }
-        )
-
-        SettingsIconRow(
-            title = "About AuralArc",
+    SettingsMenuScaffold(
+        title = "About AuralArc",
         navController = navController
     ) {
         Column(
