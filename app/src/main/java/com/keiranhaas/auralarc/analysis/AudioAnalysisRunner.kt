@@ -22,7 +22,7 @@ object AudioAnalysisRunner {
     private val lock = Mutex()
 
     fun cacheKey(track: MusicTrack): String {
-        return "v2|${track.uri}|${track.dateModifiedMillis}|${track.fileSizeBytes}"
+        return "v3|${track.uri}|${track.dateModifiedMillis}|${track.fileSizeBytes}"
     }
 
     suspend fun analyze(
@@ -58,7 +58,11 @@ object AudioAnalysisRunner {
                 memory[key]
             } ?: run {
                 val result = try {
-                    decode(context, track)
+                    try {
+                        decode(context, track, true)
+                    } catch (_: SuspectFloatException) {
+                        decode(context, track, false)
+                    }
                 } catch (error: kotlinx.coroutines.CancellationException) {
                     throw error
                 } catch (_: Throwable) {
@@ -86,9 +90,12 @@ object AudioAnalysisRunner {
         }
     }
 
+    private class SuspectFloatException : Exception()
+
     private suspend fun decode(
         context: Context,
-        track: MusicTrack
+        track: MusicTrack,
+        requestFloat: Boolean
     ): AudioAnalysisResult? {
         val extractor = MediaExtractor()
 
@@ -118,10 +125,22 @@ object AudioAnalysisRunner {
 
             val mime = format.getString(MediaFormat.KEY_MIME) ?: return null
 
-            format.setInteger(
-                MediaFormat.KEY_PCM_ENCODING,
-                AudioFormat.ENCODING_PCM_FLOAT
-            )
+            val sourceEncoding =
+                if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+                    format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                } else {
+                    AudioFormat.ENCODING_PCM_16BIT
+                }
+
+            if (
+                requestFloat &&
+                mime != MediaFormat.MIMETYPE_AUDIO_RAW
+            ) {
+                format.setInteger(
+                    MediaFormat.KEY_PCM_ENCODING,
+                    AudioFormat.ENCODING_PCM_FLOAT
+                )
+            }
 
             codec = MediaCodec.createDecoderByType(mime)
             codec.configure(format, null, null, 0)
@@ -144,7 +163,7 @@ object AudioAnalysisRunner {
                 encoding = if (outFormat.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
                     outFormat.getInteger(MediaFormat.KEY_PCM_ENCODING)
                 } else {
-                    AudioFormat.ENCODING_PCM_16BIT
+                    sourceEncoding
                 }
 
                 if (analyzer == null) {
@@ -224,7 +243,21 @@ object AudioAnalysisRunner {
                                 val floats = buffer.asFloatBuffer()
 
                                 for (i in 0 until count) {
-                                    scratch[i] = floats.get(i)
+                                    val v = floats.get(i)
+
+                                    if (
+                                        !v.isFinite() ||
+                                        v > 64f ||
+                                        v < -64f
+                                    ) {
+                                        if (requestFloat) {
+                                            throw SuspectFloatException()
+                                        }
+
+                                        scratch[i] = 0f
+                                    } else {
+                                        scratch[i] = v
+                                    }
                                 }
                             }
 

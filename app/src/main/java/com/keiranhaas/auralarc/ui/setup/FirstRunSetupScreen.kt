@@ -72,7 +72,6 @@ import com.keiranhaas.auralarc.ui.SwitchSetting
 import com.keiranhaas.auralarc.ui.components.AuralArcCard
 import com.keiranhaas.auralarc.ui.theme.AuralArcContentTransition
 import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
-import com.keiranhaas.auralarc.utils.StorageAccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -147,12 +146,6 @@ fun FirstRunSetupScreen(
         )
     }
 
-    var allFilesGranted by remember {
-        mutableStateOf(
-            StorageAccess.hasAllFilesAccess()
-        )
-    }
-
     var lyricsTouched by rememberSaveable {
         mutableStateOf(
             false
@@ -206,33 +199,6 @@ fun FirstRunSetupScreen(
         )?.let {
             currentStepName =
                 it.name
-        }
-    }
-
-    val lifecycleOwner =
-        LocalLifecycleOwner.current
-
-    DisposableEffect(
-        lifecycleOwner
-    ) {
-        val observer =
-            LifecycleEventObserver { _, event ->
-                if (
-                    event == Lifecycle.Event.ON_RESUME
-                ) {
-                    allFilesGranted =
-                        StorageAccess.hasAllFilesAccess()
-                }
-            }
-
-        lifecycleOwner.lifecycle.addObserver(
-            observer
-        )
-
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(
-                observer
-            )
         }
     }
 
@@ -510,11 +476,10 @@ fun FirstRunSetupScreen(
                             SetupStepContent(
                                 icon = Icons.Default.MusicNote,
                                 title = "Lyrics",
-                                message = "AuralArc shows synced lyrics from LRC files and from lyrics stored inside your songs. To find separate .lrc and .dlrc files, Android needs your permission. Pick one of the two options below.",
+                                message = "AuralArc shows synced lyrics from LRC files and from lyrics stored inside your songs.  To find separate .lrc and .dlrc files, pick the folder they're in.",
                                 buttonText =
                                     if (
                                         lyricsTouched ||
-                                        allFilesGranted ||
                                         folderCount > 0
                                     ) {
                                         "Continue"
@@ -552,7 +517,7 @@ fun FirstRunSetupScreen(
                                     )
 
                                     Text(
-                                        text = "Option 1: Pick a folder. AuralArc can only see the folder you choose, which is the more private option.",
+                                        text = "AuralArc can only see the folder you choose.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = AuralArcStyle.TextSecondary,
                                         textAlign = TextAlign.Center
@@ -585,62 +550,6 @@ fun FirstRunSetupScreen(
                                             text = "Pick Lyrics Folder",
                                             fontWeight = FontWeight.Bold
                                         )
-                                    }
-
-                                    if (
-                                        StorageAccess.isAllFilesAccessAvailable(
-                                            context
-                                        )
-                                    ) {
-                                        Spacer(
-                                            modifier = Modifier.height(
-                                                14.dp
-                                            )
-                                        )
-
-                                        Text(
-                                            text = "Option 2: Allow all files access. AuralArc can then find lyric files anywhere on your phone, but Android treats this as a broad permission.",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = AuralArcStyle.TextSecondary,
-                                            textAlign = TextAlign.Center
-                                        )
-
-                                        Spacer(
-                                            modifier = Modifier.height(
-                                                8.dp
-                                            )
-                                        )
-
-                                        AuralArcButton(
-                                            enabled = !allFilesGranted,
-                                            onClick = {
-                                                lyricsTouched =
-                                                    true
-
-                                                StorageAccess.openAllFilesAccessSettings(
-                                                    context
-                                                )
-                                            },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(
-                                                    48.dp
-                                                ),
-                                            containerColor =
-                                                AuralArcStyle.PurpleDark
-                                        ) {
-                                            Text(
-                                                text =
-                                                    if (
-                                                        allFilesGranted
-                                                    ) {
-                                                        "All Files Access Granted"
-                                                    } else {
-                                                        "Allow All Files Access"
-                                                    },
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
                                     }
                                 }
                             )
