@@ -1,4 +1,4 @@
-9package com.keiranhaas.auralarc.ui
+package com.keiranhaas.auralarc.ui
 
 import android.app.Activity
 import android.app.PendingIntent

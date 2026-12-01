@@ -27,7 +27,7 @@ import com.keiranhaas.auralarc.storage.ColorThemePreferences
  * ---------------------------------------------------------------------------
  */
 
-private val auralArcMaterial3Colors =
+private fun auralArcMaterial3Colors() =
     darkColorScheme(
         primary =
             AuralArcStyle.Purple,
