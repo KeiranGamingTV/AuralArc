@@ -27,13 +27,13 @@ object ReleaseNotes {
             ReleaseNoteEntry(
                 version = "1.5",
                 notes = listOf(
-                    "Added color themes: choose Purple, Ocean, Forest, Sunset, or Rose in Settings > Appearance. Power Saving Mode still uses its own black look.",
-                    "Redesigned the first-time setup. It now walks you through media access, notifications, music folders, lyrics, your look, and Navidrome, then builds your library with live progress.",
+                    "Introduced color themes: choose Purple, Ocean, Forest, Sunset, or Rose in Settings > Appearance. Power Saving Mode still uses its own black look.",
+                    "Redesigned the first-time setup process. It now walks you through media access, notifications, music folders, lyrics, your look, and Navidrome, then builds your library with live progress.",
                     "Added Run Setup Again in Settings to revisit the optional setup steps any time.",
                     "Added an Enable Navidrome switch in Settings. If you don't use Navidrome, you can hide it completely.",
                     "Added a Sleep Timer with presets and a custom time, found in the Now Playing menu.",
                     "Added Playback Speed from 0.5x to 2.0x with the pitch kept natural. Your speed is remembered.",
-                    "Added Audio Analysis to Track Info: loudness, true peak, dynamic range, clipping, silence, stereo balance, frequency balance, and suggested gain, with an explanation for every value.",
+                    "Introduced Audio Analysis to Track Info: loudness, true peak, dynamic range, clipping, silence, stereo balance, frequency balance, and suggested gain, with an explanation for every value.",
                     "Added an Audio Info view that shows each stage your song goes through on its way to your speakers.",
                     "Track Info now shows more tags and has collapsible sections.",
                     "Now Playing: bigger album art, smaller title, artist, and badges, and the lyrics preview now sits just below the screen until you scroll.",
