@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.keiranhaas.auralarc.storage.PowerSavingPreferences
+import com.keiranhaas.auralarc.storage.ColorThemePreferences
 
 object AuralArcStyle {
 
