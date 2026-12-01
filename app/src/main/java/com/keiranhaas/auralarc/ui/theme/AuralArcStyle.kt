@@ -18,61 +18,68 @@ object AuralArcStyle {
     private val powerSavingBlack: Boolean
         get() = PowerSavingPreferences.isEnabled()
 
+    private val theme: AuralArcColorTheme
+        get() = if (powerSavingBlack) {
+            AuralArcColorTheme.PURPLE
+        } else {
+            ColorThemePreferences.current
+        }
+
     val BackgroundTop: Color
         get() = if (powerSavingBlack) {
             Color.Black
         } else {
-            Color(0xFF140B24)
+            theme.backgroundTop
         }
 
     val BackgroundBottom: Color
         get() = if (powerSavingBlack) {
             Color.Black
         } else {
-            Color(0xFF05020A)
+            theme.backgroundBottom
         }
 
     val Surface: Color
         get() = if (powerSavingBlack) {
             Color(0xFF050505)
         } else {
-            Color(0xFF171024)
+            theme.surface
         }
 
     val SurfaceBright: Color
         get() = if (powerSavingBlack) {
             Color(0xFF101010)
         } else {
-            Color(0xFF211433)
+            theme.surfaceBright
         }
 
     val SurfaceSoft: Color
         get() = if (powerSavingBlack) {
             Color(0xFF181818)
         } else {
-            Color(0xFF2C1A45)
+            theme.surfaceSoft
         }
 
-    val Purple =
-        Color(0xFF9B5CFF)
+    val Purple: Color
+        get() = theme.accent
 
-    val PurpleBright =
-        Color(0xFFC08BFF)
+    val PurpleBright: Color
+        get() = theme.accentBright
 
-    val PurpleDark =
-        Color(0xFF5A2EA6)
+    val PurpleDark: Color
+        get() = theme.accentDark
 
-    val TextPrimary =
-        Color(0xFFF8F2FF)
+    val TextPrimary: Color
+        get() = theme.textPrimary
 
-    val TextSecondary =
-        Color(0xFFCDBDEB)
+    val TextSecondary: Color
+        get() = theme.textSecondary
 
-    val TextMuted =
-        Color(0xFF9B8BB8)
+    val TextMuted: Color
+        get() = theme.textMuted
 
-    val Divider =
-        Color(0xFF35224F)
+    val Divider: Color
+        get() = theme.divider
 
     val Error =
         Color(0xFFFF6B8A)
@@ -91,14 +98,14 @@ object AuralArcStyle {
         get() = if (powerSavingBlack) {
             Color.Black
         } else {
-            Color(0xFF0B0612)
+            theme.surfaceLowest
         }
 
     val SurfaceContainerLow: Color
         get() = if (powerSavingBlack) {
             Color(0xFF050505)
         } else {
-            Color(0xFF120B1D)
+            theme.surfaceLow
         }
 
     val SurfaceContainer: Color
@@ -108,11 +115,7 @@ object AuralArcStyle {
         get() = SurfaceBright
 
     val SurfaceContainerHighest: Color
-        get() = if (powerSavingBlack) {
-            Color(0xFF181818)
-        } else {
-            Color(0xFF2C1A45)
-        }
+        get() = SurfaceSoft
 
     /*
      * ------------------------------------------------------------------------
