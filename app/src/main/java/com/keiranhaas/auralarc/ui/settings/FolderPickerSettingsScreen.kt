@@ -193,23 +193,6 @@ private fun persistReadPermissionIfPossible(
     val readFlag =
         Intent.FLAG_GRANT_READ_URI_PERMISSION
 
-    val persistableFlag =
-        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-
-    val flags =
-        resultIntent?.flags
-            ?: 0
-
-    val canPersistRead =
-        flags and readFlag != 0 &&
-                flags and persistableFlag != 0
-
-    if (
-        !canPersistRead
-    ) {
-        return
-    }
-
     try {
         context.contentResolver.takePersistableUriPermission(
             uri,
