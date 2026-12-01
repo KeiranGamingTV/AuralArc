@@ -99,6 +99,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.keiranhaas.auralarc.storage.NavidromeEnabledPreferences
 import com.keiranhaas.auralarc.ui.setup.FirstRunSetupScreen
+import com.keiranhaas.auralarc.ui.components.ThemePickerCard
 
 @Composable
 fun SettingsScreen(
@@ -543,6 +544,8 @@ fun AppearanceSettingsScreen(
         title = "Appearance",
         navController = navController
     ) {
+        ThemePickerCard()
+
         SettingsToggleCard(
             title = "Fluid UI Motion",
             subtitle = "Use soft fade-and-scale motion between app content. Turn this off to use fade-only transitions.",
