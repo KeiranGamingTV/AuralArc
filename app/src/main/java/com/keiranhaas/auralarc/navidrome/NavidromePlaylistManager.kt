@@ -157,6 +157,23 @@ object NavidromePlaylistManager {
         }
     }
 
+    fun replaceTracks(
+        context: Context,
+        playlistId: String,
+        tracks: List<MusicTrack>
+    ): NavidromeApiResult {
+        return runEdit(
+            context
+        ) { client ->
+            client.replaceRemotePlaylistSongs(
+                playlistId = playlistId,
+                songIds = navidromeSongIds(
+                    tracks
+                )
+            )
+        }
+    }
+
     private fun navidromeSongIds(
         tracks: List<MusicTrack>
     ): List<String> {

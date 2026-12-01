@@ -278,6 +278,35 @@ object PlaylistStore {
         )
     }
 
+    fun setPlaylistTracks(
+        context: Context,
+        playlistId: String,
+        trackUris: List<String>
+    ) {
+        val playlists =
+            loadPlaylists(
+                context
+            ).map { playlist ->
+                if (
+                    playlist.id == playlistId &&
+                    playlist.source == "LOCAL"
+                ) {
+                    playlist.copy(
+                        trackKeys = trackUris,
+                        trackCount = trackUris.size,
+                        updatedAt = System.currentTimeMillis()
+                    )
+                } else {
+                    playlist
+                }
+            }
+
+        savePlaylists(
+            context,
+            playlists
+        )
+    }
+
     fun getTracksForPlaylist(
         playlist: Playlist,
         allTracks: List<MusicTrack>

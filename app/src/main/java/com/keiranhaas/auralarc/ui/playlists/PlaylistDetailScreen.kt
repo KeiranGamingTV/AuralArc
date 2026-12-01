@@ -70,6 +70,7 @@ import com.keiranhaas.auralarc.ui.theme.AuralArcStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.filled.Edit
 
 @Composable
 fun PlaylistDetailScreen(
@@ -118,6 +119,12 @@ fun PlaylistDetailScreen(
     }
 
     var showDeleteDialog by remember {
+        mutableStateOf(
+            false
+        )
+    }
+
+    var showEditDialog by remember {
         mutableStateOf(
             false
         )
@@ -360,29 +367,10 @@ fun PlaylistDetailScreen(
             canEdit = canEdit,
             collapseProgress = progress,
             artworkRefreshKey = artworkRefreshKey,
-            hasCustomArtwork = hasCustomArtwork,
             onBack = onBack,
-            onRename = {
-                showRenameDialog =
+            onEdit = {
+                showEditDialog =
                     true
-            },
-            onDelete = {
-                showDeleteDialog =
-                    true
-            },
-            onChangeArtwork = {
-                playlistArtworkPicker.launch(
-                    "image/*"
-                )
-            },
-            onRemoveArtwork = {
-                PlaylistArtworkStore.removeCustomArtwork(
-                    context = context,
-                    playlist = currentPlaylist
-                )
-
-                artworkRefreshKey +=
-                    1
             },
             onPlay = {
                 playPlaylistTracks(
@@ -438,7 +426,7 @@ fun PlaylistDetailScreen(
                     PlaylistTrackRow(
                         track = track,
                         canRemove = canEdit || isLikedSongs,
-                        showReorder = !isNavidrome,
+                        showReorder = false,
                         canMoveUp =
                             canReorder &&
                                     index > 0,
@@ -576,6 +564,41 @@ fun PlaylistDetailScreen(
                 )
             }
         }
+    }
+
+    if (
+        showEditDialog &&
+        canEdit
+    ) {
+        PlaylistEditDialog(
+            playlist = currentPlaylist,
+            tracks = playlistTracks,
+            allTracks = allTracks,
+            librarySource = librarySource,
+            hasCustomArtwork = hasCustomArtwork,
+            onDismiss = {
+                showEditDialog =
+                    false
+            },
+            onDelete = {
+                showEditDialog =
+                    false
+
+                showDeleteDialog =
+                    true
+            },
+            onSaved = {
+                showEditDialog =
+                    false
+
+                artworkRefreshKey +=
+                    1
+
+                coroutineScope.launch {
+                    reloadPlaylistData()
+                }
+            }
+        )
     }
 
     if (
@@ -736,12 +759,8 @@ private fun PlaylistDetailHeader(
     canEdit: Boolean,
     collapseProgress: Float,
     artworkRefreshKey: Int,
-    hasCustomArtwork: Boolean,
     onBack: () -> Unit,
-    onRename: () -> Unit,
-    onDelete: () -> Unit,
-    onChangeArtwork: () -> Unit,
-    onRemoveArtwork: () -> Unit,
+    onEdit: () -> Unit,
     onPlay: () -> Unit,
     onShuffle: () -> Unit
 ) {
@@ -887,13 +906,9 @@ private fun PlaylistDetailHeader(
                     if (
                         playlist.id != LikedSongsStore.PLAYLIST_ID
                     ) {
-                        PlaylistHeaderOptionsButton(
+                        PlaylistHeaderEditButton(
                             canEdit = canEdit,
-                            hasCustomArtwork = hasCustomArtwork,
-                            onRename = onRename,
-                            onDelete = onDelete,
-                            onChangeArtwork = onChangeArtwork,
-                            onRemoveArtwork = onRemoveArtwork
+                            onEdit = onEdit
                         )
                     }
                 }
@@ -922,13 +937,9 @@ private fun PlaylistDetailHeader(
                         if (
                             playlist.id != LikedSongsStore.PLAYLIST_ID
                         ) {
-                            PlaylistHeaderOptionsButton(
+                            PlaylistHeaderEditButton(
                                 canEdit = canEdit,
-                                hasCustomArtwork = hasCustomArtwork,
-                                onRename = onRename,
-                                onDelete = onDelete,
-                                onChangeArtwork = onChangeArtwork,
-                                onRemoveArtwork = onRemoveArtwork
+                                onEdit = onEdit
                             )
                         }
                     }
@@ -1010,105 +1021,24 @@ private fun PlaylistDetailHeader(
 }
 
 @Composable
-private fun PlaylistHeaderOptionsButton(
+private fun PlaylistHeaderEditButton(
     canEdit: Boolean,
-    hasCustomArtwork: Boolean,
-    onRename: () -> Unit,
-    onDelete: () -> Unit,
-    onChangeArtwork: () -> Unit,
-    onRemoveArtwork: () -> Unit
+    onEdit: () -> Unit
 ) {
-    var menuExpanded by remember {
-        mutableStateOf(
-            false
-        )
+    if (
+        !canEdit
+    ) {
+        return
     }
 
-    Box {
-        AuralArcIconButton(
-            onClick = {
-                menuExpanded =
-                    true
-            }
-        ) {
-            Icon(
-                imageVector = Icons.Default.MoreVert,
-                contentDescription = "Playlist options",
-                tint = AuralArcStyle.TextPrimary
-            )
-        }
-
-        DropdownMenu(
-            expanded = menuExpanded,
-            onDismissRequest = {
-                menuExpanded =
-                    false
-            }
-        ) {
-            DropdownMenuItem(
-                modifier = Modifier.menuReveal(0),
-                text = {
-                    Text(
-                        text =
-                            if (
-                                hasCustomArtwork
-                            ) {
-                                "Change Playlist Artwork"
-                            } else {
-                                "Choose Playlist Artwork"
-                            }
-                    )
-                },
-                onClick = {
-                    menuExpanded =
-                        false
-
-                    onChangeArtwork()
-                }
-            )
-
-            if (
-                hasCustomArtwork
-            ) {
-                DropdownMenuItem(
-                    modifier = Modifier.menuReveal(1),
-                    text = { Text(text = "Remove Custom Artwork") },
-                    onClick = {
-                        menuExpanded =
-                            false
-
-                        onRemoveArtwork()
-                    }
-                )
-            }
-
-            if (
-                canEdit
-            ) {
-                DropdownMenuItem(
-                    modifier = Modifier.menuReveal(2),
-                    text = { Text(text = "Rename Playlist") },
-                    onClick = {
-                        menuExpanded =
-                            false
-
-                        onRename()
-                    }
-                )
-
-                DropdownMenuItem(
-                    modifier = Modifier.menuReveal(3),
-                    text = { Text(text = "Delete Playlist") },
-
-                    onClick = {
-                        menuExpanded =
-                            false
-
-                        onDelete()
-                    }
-                )
-            }
-        }
+    AuralArcIconButton(
+        onClick = onEdit
+    ) {
+        Icon(
+            imageVector = Icons.Default.Edit,
+            contentDescription = "Edit playlist",
+            tint = AuralArcStyle.TextPrimary
+        )
     }
 }
 

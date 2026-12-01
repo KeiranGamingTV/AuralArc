@@ -477,6 +477,27 @@ class NavidromeClient(
         )
     }
 
+    fun replaceRemotePlaylistSongs(
+        playlistId: String,
+        songIds: List<String>
+    ) {
+        val params =
+            mutableListOf(
+                "playlistId" to playlistId
+            )
+
+        songIds.forEach { songId ->
+            params.add(
+                "songId" to songId
+            )
+        }
+
+        getJsonWithRepeatedParams(
+            endpoint = "createPlaylist.view",
+            params = params
+        )
+    }
+
     fun deleteRemotePlaylist(
         playlistId: String
     ) {
