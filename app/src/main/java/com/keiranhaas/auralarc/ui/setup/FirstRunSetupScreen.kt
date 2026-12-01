@@ -76,6 +76,8 @@ import com.keiranhaas.auralarc.utils.StorageAccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material.icons.filled.Palette
+import com.keiranhaas.auralarc.ui.components.ThemeSwatchRow
 
 private enum class FirstRunSetupStep {
     WELCOME,
@@ -83,6 +85,7 @@ private enum class FirstRunSetupStep {
     NOTIFICATIONS,
     FOLDERS,
     LYRICS,
+    APPEARANCE,
     NAVIDROME,
     SCAN,
     COMPLETE
@@ -106,6 +109,7 @@ fun FirstRunSetupScreen(
                 listOf(
                     FirstRunSetupStep.FOLDERS,
                     FirstRunSetupStep.LYRICS,
+                    FirstRunSetupStep.APPEARANCE,
                     FirstRunSetupStep.NAVIDROME,
                     FirstRunSetupStep.SCAN,
                     FirstRunSetupStep.COMPLETE
@@ -638,6 +642,21 @@ fun FirstRunSetupScreen(
                                             )
                                         }
                                     }
+                                }
+                            )
+                        }
+
+                                                FirstRunSetupStep.APPEARANCE -> {
+                            SetupStepContent(
+                                icon = Icons.Default.Palette,
+                                title = "Pick Your Look",
+                                message = "Choose a color theme for AuralArc. The whole app changes right away, and you can switch any time in Settings.",
+                                buttonText = "Continue",
+                                onButtonClick = {
+                                    goNext()
+                                },
+                                extra = {
+                                    ThemeSwatchRow()
                                 }
                             )
                         }
