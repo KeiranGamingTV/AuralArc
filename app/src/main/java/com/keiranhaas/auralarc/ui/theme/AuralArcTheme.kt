@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme as Material3Theme
 import androidx.compose.material3.Shapes as Material3Shapes
 import androidx.compose.material3.Surface as Material3Surface
 import androidx.compose.material3.Typography as Material3Typography
+import androidx.compose.ui.platform.LocalContext
+import com.keiranhaas.auralarc.storage.ColorThemePreferences
 
 /*
  * ---------------------------------------------------------------------------
@@ -25,7 +27,7 @@ import androidx.compose.material3.Typography as Material3Typography
  * ---------------------------------------------------------------------------
  */
 
-private val AuralArcMaterial3Colors =
+private val auralArcMaterial3Colors =
     darkColorScheme(
         primary =
             AuralArcStyle.Purple,
@@ -302,9 +304,13 @@ private val AuralArcMaterial3Shapes =
 fun AuralArcTheme(
     content: @Composable () -> Unit
 ) {
+    ColorThemePreferences.initialize(
+        LocalContext.current
+    )
+
     Material3Theme(
         colorScheme =
-            AuralArcMaterial3Colors,
+            auralArcMaterial3Colors(),
 
         typography =
             AuralArcMaterial3Typography,
