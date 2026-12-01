@@ -30,6 +30,8 @@ import com.keiranhaas.auralarc.utils.ArtworkBitmapLoader
 import com.keiranhaas.auralarc.utils.createExternalAudioTrack
 import com.keiranhaas.auralarc.utils.getAudioUriFromIntent
 import com.keiranhaas.auralarc.widget.AuralArcWidgetUpdater
+import com.keiranhaas.auralarc.data.LibrarySource
+import com.keiranhaas.auralarc.storage.LibraryCacheStore
 
 class MainActivity : ComponentActivity() {
 
@@ -286,6 +288,35 @@ class MainActivity : ComponentActivity() {
         LibraryRuntimeState.restoreNavigationState(
             this
         )
+
+        Thread {
+            LibrarySource.entries.forEach { source ->
+                if (
+                    LibraryRuntimeState.hasCache(
+                        source
+                    )
+                ) {
+                    return@forEach
+                }
+
+                val cached =
+                    LibraryCacheStore.loadTracks(
+                        context = applicationContext,
+                        source = source
+                    ) ?: return@forEach
+
+                if (
+                    !LibraryRuntimeState.hasCache(
+                        source
+                    )
+                ) {
+                    LibraryRuntimeState.setTracks(
+                        source = source,
+                        tracks = cached
+                    )
+                }
+            }
+        }.start()
 
         setContent {
             AuralArcTheme {

@@ -151,7 +151,7 @@ object LibraryCacheStore {
     ): File {
         val directory =
             File(
-                context.applicationContext.cacheDir,
+                context.applicationContext.filesDir,
                 CACHE_DIRECTORY_NAME
             )
 
@@ -170,7 +170,7 @@ object LibraryCacheStore {
             try {
                 val oldPersistentDirectory =
                     File(
-                        context.applicationContext.filesDir,
+                        context.applicationContext.cacheDir,
                         CACHE_DIRECTORY_NAME
                     )
 
