@@ -232,6 +232,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showFirstRunSetup() {
+        val isExistingUser =
+            SetupPreferences.isSetupComplete(
+                this
+            )
+
         setContent {
             AuralArcTheme {
                 FirstRunSetupScreen(
@@ -240,12 +245,16 @@ class MainActivity : ComponentActivity() {
                             this@MainActivity
                         )
 
-                        ReleaseNotesPreferences.markSeen(
-                            this@MainActivity,
-                            getAppVersionName(
-                                this@MainActivity
+                        if (
+                            !isExistingUser
+                        ) {
+                            ReleaseNotesPreferences.markSeen(
+                                this@MainActivity,
+                                getAppVersionName(
+                                    this@MainActivity
+                                )
                             )
-                        )
+                        }
 
                         showApp()
 
