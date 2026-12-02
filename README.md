@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.5-blue" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.5.1-blue" />
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2.21-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-2025.12-4285F4?logo=jetpackcompose&logoColor=white" />
@@ -142,7 +142,6 @@ Smart Shuffle uses listening statistics such as play count, completed plays, and
 * Optional **`.dlrc` duet lyrics** with separate synchronized lines for two vocal parts.
 * Lyrics can be shown directly from the Now Playing experience.
 * **Lyrics** and **DLRC** badges show which songs have synchronized or duet lyrics available.
-* Optional **Find Lyrics Automatically** setting finds `.lrc` and `.dlrc` files next to your music without adding the folder through the Folder Picker (requires All files access, see [Local Library Setup](#local-library-setup)).
 * Lyrics indexing and caching reduce repeated file lookups.
 
 ### Playlists
@@ -150,6 +149,7 @@ Smart Shuffle uses listening statistics such as play count, completed plays, and
 * Create and manage local playlists.
 * Browse Navidrome playlists.
 * Add tracks and albums to playlists where supported.
+* Edit playlists with a pencil button: rename, change artwork, add songs, remove several at once, and drag to reorder.
 * Edit Navidrome playlists from inside the app.
 * **Import and export M3U playlists.**
 * **Automatic playlist artwork** generated from up to four distinct album covers.
@@ -345,15 +345,9 @@ to select additional folders through Android's Storage Access Framework.
 
 Using SAF allows AuralArc to work with user-approved locations without requiring unrestricted filesystem access.
 
-### Finding lyrics automatically (optional)
+### Finding lyrics
 
-Android's scoped storage normally hides `.lrc` and `.dlrc` files unless the folder was added through the Folder Picker. To skip that step, turn on:
-
-```text
-Settings → Library → Find Lyrics Automatically
-```
-
-This asks for **All files access** (Android 11 and newer) and lets AuralArc find lyric files next to your songs. If you would rather not grant it, adding your music folder through the Folder Picker works the same way for lyrics.
+Android's scoped storage hides `.lrc` and `.dlrc` files unless the folder was added through the Folder Picker. Add the folder your music and lyric files live in, and AuralArc will find them.
 
 ---
 
@@ -400,7 +394,7 @@ Music/
 └── Song Name.lrc
 ```
 
-AuralArc finds sidecar files either through a folder added in the **Folder Picker** or, with **Find Lyrics Automatically** turned on, anywhere on the device.
+AuralArc finds sidecar files in folders you've added through the **Folder Picker**.
 
 For duet lyrics, AuralArc can optionally use matching `.dlrc` files when **Enable Duet Lyrics** is turned on in Settings.
 
@@ -462,7 +456,6 @@ AuralArc currently declares permissions for the functionality below:
 | Network state             | Assist with network-aware remote-library behavior               |
 | Modify audio settings     | Support audio-processing functionality where Android permits it |
 | Bluetooth (connect)       | Detect the Bluetooth devices you choose for Driving Mode        |
-| All files access (optional) | Find `.lrc` / `.dlrc` lyric files automatically, only if you turn on **Find Lyrics Automatically** |
 
 Exact permission behavior varies by Android version.
 

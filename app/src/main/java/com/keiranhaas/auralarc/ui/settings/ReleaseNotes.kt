@@ -25,6 +25,17 @@ object ReleaseNotes {
     val entries: List<ReleaseNoteEntry> =
         listOf(
             ReleaseNoteEntry(
+                version = "1.5.1",
+                notes = listOf(
+                    "Playlists: tap the new pencil button to edit a playlist. Rename it, change its artwork, add songs, remove several songs at once, and drag songs into a new order, then Save.",
+                    "Your library now appears right away when you reopen the app, showing how it looked last time while it refreshes.",
+                    "Music folders on SD cards and USB drives are now remembered properly after you restart the app.",
+                    "Fixed Audio Analysis showing wrong values such as NaN or impossible dBFS levels on some files.",
+                    "Three-dot menus: added Go to Album and Go to Artist, and the Queue menu now includes Track Info.",
+                    "Removed the All files access permission. To find .lrc and .dlrc lyric files, add the folder they're in using the Folder Picker. The Find Lyrics Automatically setting has been removed."
+                )
+            ),
+            ReleaseNoteEntry(
                 version = "1.5",
                 notes = listOf(
                     "Introduced color themes: choose Purple, Ocean, Forest, Sunset, or Rose in Settings > Appearance. Power Saving Mode still uses its own black look.",
