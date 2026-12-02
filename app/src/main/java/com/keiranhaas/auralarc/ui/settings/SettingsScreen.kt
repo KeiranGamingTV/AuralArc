@@ -688,6 +688,18 @@ fun AboutSettingsScreen(
         )
     }
 
+    var engineTaps by remember {
+        mutableIntStateOf(
+            0
+        )
+    }
+
+    var showDecoderTest by remember {
+        mutableStateOf(
+            false
+        )
+    }
+
     val releaseNotes =
         ReleaseNotes.entries
 
@@ -799,8 +811,33 @@ fun AboutSettingsScreen(
                 text = "Audio engine ${NativeAudioEngine.version()} (${NativeAudioEngine.abi()})",
                 style = MaterialTheme.typography.bodySmall,
                 color = AuralArcStyle.TextMuted,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clickable {
+                    engineTaps +=
+                        1
+
+                    if (
+                        engineTaps >= 5
+                    ) {
+                        engineTaps =
+                            0
+
+                        showDecoderTest =
+                            true
+                    }
+                }
             )
+
+            if (
+                showDecoderTest
+            ) {
+                DecoderTestDialog(
+                    onDismiss = {
+                        showDecoderTest =
+                            false
+                    }
+                )
+            }
 
             Spacer(
                 modifier = Modifier.height(
