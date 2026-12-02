@@ -32,6 +32,7 @@ import com.keiranhaas.auralarc.utils.getAudioUriFromIntent
 import com.keiranhaas.auralarc.widget.AuralArcWidgetUpdater
 import com.keiranhaas.auralarc.data.LibrarySource
 import com.keiranhaas.auralarc.storage.LibraryCacheStore
+import com.keiranhaas.auralarc.ui.KeepAndroidOpenDialogHost
 
 class MainActivity : ComponentActivity() {
 
@@ -328,6 +329,7 @@ class MainActivity : ComponentActivity() {
                     }
                 )
                 WhatsNewDialogHost()
+                KeepAndroidOpenDialogHost()
             }
         }
 

@@ -25,6 +25,12 @@ object ReleaseNotes {
     val entries: List<ReleaseNoteEntry> =
         listOf(
             ReleaseNoteEntry(
+                version = "1.5.2",
+                notes = listOf(
+                    "Added a notice about the Keep Android Open campaign, which opposes Google's planned developer verification for all Android apps. It appears each time you open AuralArc until January 2027. Tap Learn More to read about it, or Dismiss to continue."
+                )
+            ),
+            ReleaseNoteEntry(
                 version = "1.5.1",
                 notes = listOf(
                     "Playlists: tap the new pencil button to edit a playlist. Rename it, change its artwork, add songs, remove several songs at once, and drag songs into a new order, then Save.",

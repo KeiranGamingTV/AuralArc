@@ -9,8 +9,13 @@
   Built for flexible library management, rich metadata, smart playback, synced lyrics, and a polished listening experience.
 </p>
 
+<h1 align="center">
+  KEEP ANDROID OPEN!<br>
+  <strong>https://keepandroidopen.org</strong><br>
+</h1>
+
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.5.1-blue" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.5.2-blue" />
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white" />
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-2.2.21-7F52FF?logo=kotlin&logoColor=white" />
   <img alt="Jetpack Compose" src="https://img.shields.io/badge/Jetpack%20Compose-2025.12-4285F4?logo=jetpackcompose&logoColor=white" />
