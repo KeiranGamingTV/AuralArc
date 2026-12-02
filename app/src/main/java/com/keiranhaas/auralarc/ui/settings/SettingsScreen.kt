@@ -99,6 +99,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.keiranhaas.auralarc.storage.NavidromeEnabledPreferences
 import com.keiranhaas.auralarc.ui.setup.FirstRunSetupScreen
 import com.keiranhaas.auralarc.ui.components.ThemePickerCard
+import com.keiranhaas.auralarc.audio.NativeAudioEngine
 
 @Composable
 fun SettingsScreen(
@@ -791,6 +792,13 @@ fun AboutSettingsScreen(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = AuralArcStyle.TextSecondary,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Audio engine ${NativeAudioEngine.version()} (${NativeAudioEngine.abi()})",
+                style = MaterialTheme.typography.bodySmall,
+                color = AuralArcStyle.TextMuted,
                 textAlign = TextAlign.Center
             )
 
