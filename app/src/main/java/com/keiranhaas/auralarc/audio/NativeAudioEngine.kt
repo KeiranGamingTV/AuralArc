@@ -29,6 +29,8 @@ object NativeAudioEngine {
 
     private external fun nativeRunDecodeCheck(fd: Int): String
 
+    private external fun nativeRunResamplerCheck(): String
+
     private external fun nativeOpen(fd: Int): Long
 
     private external fun nativeLastError(): String
@@ -64,6 +66,8 @@ object NativeAudioEngine {
     }
 
     fun runDecodeCheck(fd: Int): String = nativeRunDecodeCheck(fd)
+
+    fun runResamplerCheck(): String = nativeRunResamplerCheck()
 
     fun open(fd: Int): Long = nativeOpen(fd)
 

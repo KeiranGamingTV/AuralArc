@@ -58,6 +58,8 @@ add_library(
     engine/aiff_decoder.cpp
     engine/md5.cpp
     engine/dr_impl.cpp
+    engine/resampler.cpp
+    engine/resampler_check.cpp
 )
 
 target_include_directories(

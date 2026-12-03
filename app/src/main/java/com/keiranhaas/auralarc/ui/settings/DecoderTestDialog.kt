@@ -186,6 +186,55 @@ fun DecoderTestDialog(
                     )
                 }
 
+                AuralArcButton(
+                    onClick = {
+                        fileName =
+                            "Resampler test (no file needed)"
+
+                        report =
+                            ""
+
+                        running =
+                            true
+
+                        scope.launch {
+                            val result =
+                                withContext(
+                                    Dispatchers.IO
+                                ) {
+                                    try {
+                                        if (
+                                            NativeAudioEngine.isAvailable
+                                        ) {
+                                            "AuralArc ${getAppVersionName(context)}\n" +
+                                                    "Engine ${NativeAudioEngine.version()} (${NativeAudioEngine.abi()})\n" +
+                                                    "Device ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n\n" +
+                                                    NativeAudioEngine.runResamplerCheck()
+                                        } else {
+                                            "RESULT: FAIL\nThe native audio engine did not load.\n"
+                                        }
+                                    } catch (error: Throwable) {
+                                        "RESULT: FAIL\nError: ${error.message}\n"
+                                    }
+                                }
+
+                            report =
+                                result
+
+                            running =
+                                false
+                        }
+                    },
+                    enabled = !running,
+                    containerColor = AuralArcStyle.SurfaceSoft,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Run Resampler Test",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
                 fileName?.let { name ->
                     Text(
                         text = name,

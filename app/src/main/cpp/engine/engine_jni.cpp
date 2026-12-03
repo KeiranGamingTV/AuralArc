@@ -4,6 +4,7 @@
 #include <string>
 
 #include "decoder.h"
+#include "resampler.h"
 
 namespace {
 
@@ -21,7 +22,7 @@ auralarc::Decoder *fromHandle(jlong handle) {
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_keiranhaas_auralarc_audio_NativeAudioEngine_nativeVersion(JNIEnv *env, jobject) {
-    return env->NewStringUTF("0.2");
+    return env->NewStringUTF("0.3");
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -37,6 +38,12 @@ extern "C" JNIEXPORT jstring JNICALL
 Java_com_keiranhaas_auralarc_audio_NativeAudioEngine_nativeRunDecodeCheck(
         JNIEnv *env, jobject, jint fd) {
     return toJString(env, auralarc::runDecodeCheck(fd));
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_keiranhaas_auralarc_audio_NativeAudioEngine_nativeRunResamplerCheck(
+        JNIEnv *env, jobject) {
+    return toJString(env, auralarc::runResamplerCheck());
 }
 
 extern "C" JNIEXPORT jlong JNICALL
